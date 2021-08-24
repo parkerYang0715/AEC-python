@@ -4,3 +4,4 @@
 pip3 install sounddevice
 pip3 install wavio
 pip3 install scipy
+pip install matplotlib
