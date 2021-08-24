@@ -27,24 +27,33 @@ def AEC(far_end,near_end,tap,mu):
     return AEC_out
 
 from scipy.io import wavfile
-samplerate, data = wavfile.read('far_end.wav')
+samplerate, far = wavfile.read('far_end.wav')
 print(samplerate)
-
 
 from scipy.io.wavfile import read
 from scipy.io.wavfile import write
 
-
-far = read("far_end.wav")
-far_end=np.array(far [1],dtype=float)
+#far = read("far_end.wav")
+#far_end=np.array(far [1],dtype=float)
 
 room_src = read("room_src.wav")
 near_end=np.array(room_src[1],dtype=float)
-
-near_end=near_end/32767
-far_end = far_end/32767
-
-aec_out=AEC(far_end,near_end,128,0.004)
-aec_out=aec_out*32767
-write("aec_out2.wav",samplerate, aec_out.astype(np.int16))
-
+ii16 = np.iinfo(np.int16)
+near_end=near_end/ii16.max
+far_end = far/ii16.max
+order = 128
+step = 0.004
+aec_out=AEC(far_end,near_end,order,step)
+AEC_out=aec_out*ii16.max
+write("aec_out.wav",samplerate, AEC_out.astype(np.int16))
+sigLen=len(aec_out)
+t=np.zeros( sigLen )
+for i in range(0,sigLen):
+    t[i]=i/samplerate
+import matplotlib.pyplot as plt  ## for plot
+plt.plot(t, far_end, color='green', linestyle='dashed', linewidth = 1,label = "far_end");
+plt.plot(t, aec_out, color='red', linestyle='dashed', linewidth = 1,label = "err");
+plt.xlabel("time (s)" , fontsize=14);
+plt.legend(fontsize=18);
+plt.xlim([0, 13])
+plt.show();
