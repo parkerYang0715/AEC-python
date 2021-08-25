@@ -1,7 +1,5 @@
-import matplotlib.pyplot as plt  ## for plot
-#from math import sin,pi
 import numpy as np
-
+ii16 = np.iinfo(np.int16)
 def AEC(far_end,near_end,tap,mu):
     AEC_out = np.zeros(len(near_end))
     h=np.zeros( tap )
@@ -38,14 +36,14 @@ from scipy.io.wavfile import write
 
 room_src = read("room_src.wav")
 near_end=np.array(room_src[1],dtype=float)
-ii16 = np.iinfo(np.int16)
+
 near_end=near_end/ii16.max
 far_end = far/ii16.max
 order = 128
 step = 0.004
 aec_out=AEC(far_end,near_end,order,step)
 AEC_out=aec_out*ii16.max
-write("aec_out.wav",samplerate, AEC_out.astype(np.int16))
+write("aec_out_desktop_test.wav",samplerate, AEC_out.astype(np.int16))
 sigLen=len(aec_out)
 t=np.zeros( sigLen )
 for i in range(0,sigLen):
