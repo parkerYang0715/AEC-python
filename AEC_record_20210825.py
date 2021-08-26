@@ -7,13 +7,14 @@ from scipy.io import wavfile
 from scipy.io.wavfile import write
 ii16 = np.iinfo(np.int16)    #32767
 fs = 16000  # Sampling frequency
-duration = 11  # Recording duration
+duration = 10  # Recording duration
 
 ##---------play audio way 1--------
 ### ref: https://realpython.com/playing-and-recording-sound-python/ 
 import simpleaudio as sa
-#far_end_file = 'far_end.wav'
-far_end_file = 'sp01_speech_16k.wav'
+#target = 'Another_One_Bites_CUT'
+target = 'sp01_speech_16k'
+far_end_file = target+'.wav'
 wave_obj = sa.WaveObject.from_wave_file( far_end_file )
 play_obj = wave_obj.play()
 
@@ -42,10 +43,8 @@ nearend_room=near_end*ii16.max
 
 ## ----- convert the NumPy array to an audio (Scipy)-------------
 ## file with the given sampling frequency
-#nearEndfile="nearend_record_room_PIANO145.wav"
-nearEndfile="nearend_record_room_sp01.wav"
+nearEndfile=target+'_nearEnd_record_2.wav'#"nearend_record_room_sp01.wav"
 write(nearEndfile, fs, nearend_room.astype(np.int16))
-#write("nearend_record_room_sp01_16k.wav", fs, nearend_room.astype(np.int16))
 print("---output nearend_record---")
 ## -------------- end output of near_end -------------------
 
@@ -85,35 +84,35 @@ far_end = far/ii16.max
 order = 128
 step = 0.004
 threshold = 0.5
-aec_out=AEC_loop(far_end,near_end,order,step,threshold,3)
+#aec_out=AEC_loop(far_end,near_end,order,step,threshold,3)
 aec_out2=AEC_loop(far_end,near_end_offset,order,step,threshold,3)
-AEC_out=aec_out*ii16.max
+#AEC_out=aec_out*ii16.max
 AEC_out2=aec_out2*ii16.max
-#write("aec_out_desktop_PIANO_160.wav",SR, AEC_out.astype(np.int16))
-#write("aec_out_desktop_PIANO_offset_160.wav",SR, AEC_out2.astype(np.int16))
-write("aec_out_desktop_sp01.wav",SR, AEC_out.astype(np.int16))
-write("aec_out_desktop_sp01_offset_160.wav",SR, AEC_out2.astype(np.int16))
+#outputfile=target+'_AEC_err_out.wav'
+outputfile_offset=target+'_AEC_err_out_offset_2.wav'
+#write(outputfile,SR, AEC_out.astype(np.int16))
+write(outputfile_offset,SR, AEC_out2.astype(np.int16))
 
 #---------------- plot result---------------------
-sigLen=len(aec_out)
-t=np.zeros( sigLen )
-for i in range(0,sigLen):
-    t[i]=i/SR
+#sigLen=len(aec_out)
+#t=np.zeros( sigLen )
+#for i in range(0,sigLen):
+#    t[i]=i/SR
 import matplotlib.pyplot as plt  ## for plot (should be imported after numpy)
 #plot1 = plt.figure(1)
 #plt.plot(x1, y1)
 #plot2 = plt.figure(2)
 #plt.plot(x2, y2)
 #plt.show()
-fig,axs = plt.subplots(3)
-axs[0].plot(t, far_end[0:sigLen], color='green', linestyle='dashed', linewidth = 1,label = "far_end");
-axs[0].plot(t, aec_out, color='blue', linestyle='dashed', linewidth = 1,label = "err");
+#fig,axs = plt.subplots(3)
+#axs[0].plot(t, far_end[0:sigLen], color='green', linestyle='dashed', linewidth = 1,label = "far_end");
+#axs[0].plot(t, aec_out, color='blue', linestyle='dashed', linewidth = 1,label = "err");
 
-axs[1].plot(t, far_end[0:sigLen], color='green', linestyle='dashed', linewidth = 1,label = "far_end");
-axs[1].plot(t, near_end, color='red', linestyle='dashed', linewidth = 1,label = "near_end");
+#axs[1].plot(t, far_end[0:sigLen], color='green', linestyle='dashed', linewidth = 1,label = "far_end");
+#axs[1].plot(t, near_end, color='red', linestyle='dashed', linewidth = 1,label = "near_end");
 
-axs[2].plot(t, near_end, color='red', linestyle='dashed', linewidth = 1,label = "near_end");
-axs[2].plot(t, aec_out, color='blue', linestyle='dashed', linewidth = 1,label = "err");
+#axs[2].plot(t, near_end, color='red', linestyle='dashed', linewidth = 1,label = "near_end");
+#axs[2].plot(t, aec_out, color='blue', linestyle='dashed', linewidth = 1,label = "err");
 #plt.show();
 
 #---------------- plot result---offset------------------
