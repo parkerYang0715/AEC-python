@@ -7,14 +7,14 @@ from scipy.io import wavfile
 from scipy.io.wavfile import write
 ii16 = np.iinfo(np.int16)    #32767
 fs = 16000  # Sampling frequency
-duration = 10  # Recording duration
+duration = 11  # Recording duration
 
 ##---------play audio way 1--------
 ### ref: https://realpython.com/playing-and-recording-sound-python/ 
 import simpleaudio as sa
-filename = 'far_end.wav'
-#filename = 'sp01_speech_16k.wav'
-wave_obj = sa.WaveObject.from_wave_file(filename)
+#far_end_file = 'far_end.wav'
+far_end_file = 'sp01_speech_16k.wav'
+wave_obj = sa.WaveObject.from_wave_file( far_end_file )
 play_obj = wave_obj.play()
 
 ##---------play audio way 2--------
@@ -42,14 +42,14 @@ nearend_room=near_end*ii16.max
 
 ## ----- convert the NumPy array to an audio (Scipy)-------------
 ## file with the given sampling frequency
-nearEndfile="nearend_record_room_PIANO145.wav"
+#nearEndfile="nearend_record_room_PIANO145.wav"
+nearEndfile="nearend_record_room_sp01.wav"
 write(nearEndfile, fs, nearend_room.astype(np.int16))
 #write("nearend_record_room_sp01_16k.wav", fs, nearend_room.astype(np.int16))
 print("---output nearend_record---")
 ## -------------- end output of near_end -------------------
 
 def AEC_loop(far_end,near_end,tap,mu,thresh,Loop):
-    #Loop = int(Loop)
     h=np.zeros( tap )
     sig_len = len(near_end)
     for k in range(0,Loop):
@@ -73,15 +73,14 @@ def AEC_loop(far_end,near_end,tap,mu,thresh,Loop):
 
     return AEC_out
 
-SR_near, near = wavfile.read(nearEndfile)  #PIANO
-#SR_near, near = wavfile.read('nearend_record_room_sp01_16k.wav')  #speech
+SR_near, near = wavfile.read(nearEndfile)  
 near = near/ii16.max
 sigLen_near_end=len(near)
-offset=145
+offset=160
 near_end_offset=np.zeros(sigLen_near_end+offset)
 near_end_offset[offset:sigLen_near_end+offset]= near[0:sigLen_near_end]  # move before
 
-SR, far = wavfile.read(filename)
+SR, far = wavfile.read( far_end_file )
 far_end = far/ii16.max
 order = 128
 step = 0.004
@@ -90,10 +89,10 @@ aec_out=AEC_loop(far_end,near_end,order,step,threshold,3)
 aec_out2=AEC_loop(far_end,near_end_offset,order,step,threshold,3)
 AEC_out=aec_out*ii16.max
 AEC_out2=aec_out2*ii16.max
-write("aec_out_desktop_PIANO_145.wav",SR, AEC_out.astype(np.int16))
-write("aec_out_desktop_PIANO_offset_145.wav",SR, AEC_out2.astype(np.int16))
-#write("aec_out_desktop_sp01_16k.wav",SR, AEC_out.astype(np.int16))
-#write("aec_out_desktop_sp01_16k_offset.wav",SR, AEC_out2.astype(np.int16))
+#write("aec_out_desktop_PIANO_160.wav",SR, AEC_out.astype(np.int16))
+#write("aec_out_desktop_PIANO_offset_160.wav",SR, AEC_out2.astype(np.int16))
+write("aec_out_desktop_sp01.wav",SR, AEC_out.astype(np.int16))
+write("aec_out_desktop_sp01_offset_160.wav",SR, AEC_out2.astype(np.int16))
 
 #---------------- plot result---------------------
 sigLen=len(aec_out)
@@ -106,7 +105,6 @@ import matplotlib.pyplot as plt  ## for plot (should be imported after numpy)
 #plot2 = plt.figure(2)
 #plt.plot(x2, y2)
 #plt.show()
-plot1 = plt.figure(1)
 fig,axs = plt.subplots(3)
 axs[0].plot(t, far_end[0:sigLen], color='green', linestyle='dashed', linewidth = 1,label = "far_end");
 axs[0].plot(t, aec_out, color='blue', linestyle='dashed', linewidth = 1,label = "err");
