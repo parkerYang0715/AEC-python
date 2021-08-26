@@ -48,13 +48,6 @@ write(nearEndfile, fs, nearend_room.astype(np.int16))
 print("---output nearend_record---")
 ## -------------- end output of near_end -------------------
 
-#filename2= 'nearend_record_room.wav'
-#wave_obj = sa.WaveObject.from_wave_file(filename2)
-#play_obj = wave_obj.play()
-### Convert the NumPy array to audio file (wavio)
-## wv.write("recording1.wav", recording, fs, sampwidth=1)
-
-
 def AEC_loop(far_end,near_end,tap,mu,thresh,Loop):
     #Loop = int(Loop)
     h=np.zeros( tap )
