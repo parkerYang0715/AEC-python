@@ -9,7 +9,17 @@ pip install matplotlib
 if you want to install package offline
 download package from these two websites: https://www.lfd.uci.edu/~gohlke/pythonlibs/#simpleaudio
 https://pypi.org/project/simpleaudio/#files
-Then install them at your target PC with following instructions
+Then install packages at your target PC with following instructions
+
+
+# install package for pyCharm (offline)
+open CMD
+cd USER\PycharmProjects\XXXXXproject\venv\Scripts
+activate   ## type activate at CMD
+Then you can pip install XXXXX.whl as following
+
+# If you use built-in IDLE
+Then just open CMD and pip install XXXXX.whl as following
 
 basic lib
 pip install whl.setup-0.2-py2.py3-none-any.whl
@@ -31,3 +41,4 @@ pip3 install cffi-1.14.6-cp39-cp39-win_amd64.whl
 pip3 install sounddevice-0.4.2-py3-none-win_amd64.whl
 
 pip3 install simpleaudio-1.0.4-cp39-cp39-win_amd64.whl
+
