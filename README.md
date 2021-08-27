@@ -25,21 +25,21 @@ Then just open CMD and pip install XXXXX.whl as following
 basic lib      
 pip install whl.setup-0.2-py2.py3-none-any.whl      
 pip install numpy-1.21.2-cp39-cp39-win_amd64.whl     
-pip3 install pyparsing-2.4.7-py2.py3-none-any.whl
-pip3 install pytz-2021.1-py2.py3-none-any.whl
-pip3 install setuptools-57.4.0-py3-none-any.whl
-pip3 install six-1.16.0-py2.py3-none-any.whl
-pip3 install python_dateutil-2.8.2-py2.py3-none-any.whl
-pip3 install cycler-0.10.0-py2.py3-none-any.whl
-pip3 install scipy-1.7.1-cp39-cp39-win_amd64.whl
-pip3 install kiwisolver-1.3.1-cp39-cp39-win_amd64.whl
-pip3 install Pillow-8.3.1-cp39-cp39-win_amd64.whl
-pip3 install matplotlib-3.4.3-cp39-cp39-win_amd64.whl
+pip3 install pyparsing-2.4.7-py2.py3-none-any.whl    
+pip3 install pytz-2021.1-py2.py3-none-any.whl  
+pip3 install setuptools-57.4.0-py3-none-any.whl 
+pip3 install six-1.16.0-py2.py3-none-any.whl 
+pip3 install python_dateutil-2.8.2-py2.py3-none-any.whl 
+pip3 install cycler-0.10.0-py2.py3-none-any.whl 
+pip3 install scipy-1.7.1-cp39-cp39-win_amd64.whl 
+pip3 install kiwisolver-1.3.1-cp39-cp39-win_amd64.whl 
+pip3 install Pillow-8.3.1-cp39-cp39-win_amd64.whl 
+pip3 install matplotlib-3.4.3-cp39-cp39-win_amd64.whl 
 
-for audio play/record   package: sounddevice
-pip3 install pycparser-2.20-py2.py3-none-any.whl
-pip3 install cffi-1.14.6-cp39-cp39-win_amd64.whl
-pip3 install sounddevice-0.4.2-py3-none-win_amd64.whl
+for audio play/record   package: sounddevice 
+pip3 install pycparser-2.20-py2.py3-none-any.whl 
+pip3 install cffi-1.14.6-cp39-cp39-win_amd64.whl 
+pip3 install sounddevice-0.4.2-py3-none-win_amd64.whl 
 
 pip3 install simpleaudio-1.0.4-cp39-cp39-win_amd64.whl
 
