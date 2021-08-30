@@ -41,5 +41,6 @@ pip3 install pycparser-2.20-py2.py3-none-any.whl
 pip3 install cffi-1.14.6-cp39-cp39-win_amd64.whl   
 pip3 install sounddevice-0.4.2-py3-none-win_amd64.whl    
 
-pip3 install simpleaudio-1.0.4-cp39-cp39-win_amd64.whl 
+pip3 install simpleaudio-1.0.4-cp39-cp39-win_amd64.whl    
 
+pip3 install PySimpleGUI-4.46.0-py3-none-any.whl
