@@ -48,29 +48,24 @@ write(nearEndfile, fs, nearend_room.astype(np.int16))
 print("---output nearend_record---")
 ## -------------- end output of near_end -------------------
 
-def AEC_loop(far_end,near_end,tap,mu,thresh,Loop):
+def LMS_loop(far_end,near_end,tap,mu,thresh,Loop):
     h=np.zeros( tap )
     sig_len = len(near_end)
     for k in range(0,Loop):
-        AEC_out = np.zeros(len(near_end))
+        err = np.zeros(len(near_end))
         for i in range(tap-1,sig_len):
             y=0
-            err=0
+            e=0
             for j in range(0,tap):
                 y=y+h[j]*far_end[i-j]
-            err = near_end[i] - y
-            far_end_abs_max = abs(far_end[i]);
-            for j in range(1,32):
-                if( abs(far_end[i-j]) >  far_end_abs_max):
-                    far_end_abs_max = abs(far_end[i-j])
+            e = near_end[i] - y
+            far_end_abs_max = max(map(abs, far_end[i-32:i]  ))
             if( far_end_abs_max > thresh*abs(near_end[i]) ):
                 for j in range(0,tap):
-                    product = err * far_end[i-j]
+                    product = e * far_end[i-j]
                     h[j]=h[j]+2*mu*product
-
-            AEC_out[i]=err
-
-    return AEC_out
+            err[i]=e
+    return err
 
 SR_near, near = wavfile.read(nearEndfile)  
 near = near/ii16.max
@@ -85,7 +80,7 @@ order = 128
 step = 0.004
 threshold = 0.5
 #aec_out=AEC_loop(far_end,near_end,order,step,threshold,3)
-aec_out2=AEC_loop(far_end,near_end_offset,order,step,threshold,3)
+aec_out2=LMS_loop(far_end,near_end_offset,order,step,threshold,3)
 #AEC_out=aec_out*ii16.max
 AEC_out2=aec_out2*ii16.max
 #outputfile=target+'_AEC_err_out.wav'
