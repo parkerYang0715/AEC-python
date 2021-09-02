@@ -20,39 +20,39 @@ from threading import Thread
 
 ii16 = np.iinfo(np.int16)    #32767
 fs = 16000  # Sampling frequency
-duration = 9  # Recording duration
+duration = 11  # Recording duration
 
 window = tk.Tk()
 window.title("AEC DEMO")
 window.geometry('1200x800')
-lbl = tk.Label(window, text="System Elite AEC", font=("Arial Bold", 20))
+lbl = tk.Label(window, text="System Elite AEC", font=("Arial Bold", 18))
 lbl.grid(column=0, row=0)
 
 # AEC far end file
 cbList_lbl = tk.Label(window, text="far end file", font=("Arial Bold", 14))
 cbList_lbl.grid(column=0, row=1)
 
-comboList = ttk.Combobox(window, font=("TkDefaultFont", 14) )
-comboList['values']= ( "sp01_speech_16k","pno","Queen-AnotherOneBitestheDust_16k","sineWav200Hz","sineWav450Hz","sineWav500Hz")
+comboList = ttk.Combobox(window, font=("TkDefaultFont", 13) )
+comboList['values']= ( "sp01_speech_16k","pno","Queen-AnotherOneBitestheDust_16k","sineWav400Hz","sineWav450Hz","sineWav500Hz")
 comboList['state'] = 'readonly'
-comboList.current(4) #set the selected item
+comboList.current(3) #set the selected item
 comboList.grid(column=0, row=2)
 
 # AEC order
-cbList_lbl_order = tk.Label(window, text="AEC order", font=("Arial Bold", 14))
+cbList_lbl_order = tk.Label(window, text="AEC order", font=("Arial Bold", 13))
 cbList_lbl_order.grid(column=1, row=1)
 
-combo_order = ttk.Combobox(window, font=("TkDefaultFont", 14), width=12  )
+combo_order = ttk.Combobox(window, font=("TkDefaultFont", 14), width=8 )
 combo_order['values']= ( "80","100","128","160")
 combo_order['state'] = 'readonly'
 combo_order.current(2) #set the selected item
 combo_order.grid(column=1, row=2)
 
 # AEC loop
-cbList_lbl_loop = tk.Label(window, text="AEC loop", font=("Arial Bold", 14))
+cbList_lbl_loop = tk.Label(window, text="AEC loop", font=("Arial Bold", 13))
 cbList_lbl_loop.grid(column=2, row=1)
 
-combo_loop = ttk.Combobox(window, font=("TkDefaultFont", 14), width=12  )
+combo_loop = ttk.Combobox(window, font=("TkDefaultFont", 14), width=8  )
 combo_loop['values']= ( "1","2","4","8")
 combo_loop['state'] = 'readonly'
 combo_loop.current(1) #set the selected item
@@ -60,24 +60,24 @@ combo_loop.grid(column=2, row=2)
 print("default val of AEC loop: ")
 print(int( combo_loop.get() ))
 # DTD threshold
-cbList_lbl_DTD_TH = tk.Label(window, text="DTD threshold", font=("Arial Bold", 14))
-cbList_lbl_DTD_TH.grid(column=3, row=1)
+cbList_lbl_DTD_TH = tk.Label(window, text="DTD threshold", font=("Arial Bold", 13))
+cbList_lbl_DTD_TH.grid(column=0, row=3)
 
-combo_DTD_TH = ttk.Combobox(window, font=("TkDefaultFont", 14), width=12 )
+combo_DTD_TH = ttk.Combobox(window, font=("TkDefaultFont", 14), width=10 )
 combo_DTD_TH['values']= ( "0.2","0.3","0.4","0.5","0.6")
 combo_DTD_TH['state'] = 'readonly'
 combo_DTD_TH.current(3) #set the selected item
-combo_DTD_TH.grid(column=3, row=2)
+combo_DTD_TH.grid(column=0, row=4)
 print("default val of DTD threshold: ")
 print(float( combo_DTD_TH.get() ))
 # Adaptive filter step
-cbList_lbl_step = tk.Label(window, text="step size", font=("Arial Bold", 14))
-cbList_lbl_step.grid(column=4, row=1)
+cbList_lbl_step = tk.Label(window, text="step size", font=("Arial Bold", 13))
+cbList_lbl_step.grid(column=1, row=3)
 
-combo_step = ttk.Combobox(window, font=("TkDefaultFont", 14), width=12 )
+combo_step = ttk.Combobox(window, font=("TkDefaultFont", 14), width=10 )
 combo_step['values']= ( "0.002","0.003","0.004","0.005","0.006")
 combo_step.current(2) #set the selected item
-combo_step.grid(column=4, row=2)
+combo_step.grid(column=1, row=4)
 
 def AEC_loop(far_end,near_end,tap,mu,thresh,Loop):
     h=np.zeros( tap )
@@ -120,20 +120,20 @@ def AEC_Record_play():
     #near_end = sd.rec(int(duration * fs), samplerate = fs, channels=1)
     que = Queue() 
     t = Thread(target=lambda que, arg1: que.put( record_fun(dur) ), args=(que,'name!') )
-    t.start()
+    t.start() #record
     play_obj = wave_obj.play()  #play 
     t.join()
     sd.wait()
     near_end= que.get()
     
     sigLen = len(near_end)
-    near_end =near_end[1000:sigLen] #offset
+    near_end_offset =near_end[600:sigLen] #offset
     nearend_out = near_end * ii16.max
 
     near_end_file=targetFile+'_nearend.wav'
     write(near_end_file,fs, nearend_out.astype(np.int16))
 
-    sigLen = len(near_end)
+    sigLen = len(near_end_offset)
     t = np.zeros(sigLen)
     for i in range(0, sigLen):
         t[i] = i / fs
@@ -146,44 +146,60 @@ def AEC_Record_play():
     for i in range(0, sigLen_far ):
         t2[i] = i / fs
         
-    #plt_sig(t, near_end, t2, far_end )
+    plt_offset(t,far_end,near_end,near_end_offset)
+    
     order=int( combo_order.get() )  #order = 128
     step = float( combo_step.get() )#step = 0.004
     threshold=float( combo_DTD_TH.get() )#threshold = 0.5
     loop = int( combo_loop.get() )
-    aec_out=AEC_loop(far_end,near_end,order,step,threshold,1)
-    plt_sig(t, near_end, aec_out, t2, far_end )
+    err=AEC_loop(far_end,near_end_offset,order,step,threshold,1)
+    plt_result(t, near_end_offset, err, t2, far_end )
 
-    AEC_out=aec_out*ii16.max
+    AEC_out=err*ii16.max
     outputfile=targetFile+'_AEC_err_out.wav'
     write(outputfile,fs, AEC_out.astype(np.int16))
-
-def plt_sig(t,near,err,t2,far):
-    fig = Figure(figsize=(6, 4), dpi=100)
-    #figure1 = Figure(figsize=(4,3), dpi=100)
+    
+def plt_offset(t,far,near,near_offset):
+    fig = Figure(figsize=(4, 3), dpi=100)
     subP1 = fig.add_subplot(211)
+    subP1.plot(t[0:4500],far[0:4500], color='black', linewidth = 0.8, label = "far_end")
+    subP1.plot(t[0:4500],near[0:4500], color='red', linestyle='dashed',  linewidth = 0.8,label = "near_end")
+    subP1.legend(loc='upper right')
+    
+    subP2 = fig.add_subplot(212)
+    subP2.plot(t[0:4500],far[0:4500], color='black', linewidth = 0.8,label = "far_end")
+    subP2.plot(t[0:4500],near_offset[0:4500], color='red', linestyle='dashed',  linewidth = 0.8,label = "near_offset")
+    subP2.legend(loc='upper right')
+    canvas = FigureCanvasTkAgg(fig, master=window)  
+    canvas.draw()
+
+    canvas.get_tk_widget().grid(column=0, row=7, ipadx=50, ipady=15) 
+
+    toolbarFrame = tk.Frame(master=window)
+    toolbarFrame.grid(column=0,row=8)
+    toolbar = NavigationToolbar2Tk(canvas, toolbarFrame)
+
+
+def plt_result(t,near,err,t2,far):
+    fig = Figure(figsize=(4, 3), dpi=100)
+    subP1 = fig.add_subplot(111)
     subP1.plot(t,near, color='red',  linewidth = 0.8,label = "near_end")
     subP1.plot(t,err, color='blue', linestyle='dashed', linewidth = 0.8,label = "err out")
-
-    subP2 = fig.add_subplot(212)
-    subP2.plot(t2[0:4200],far[0:4200], color='black',  linewidth = 0.8,label = "far_end")
-    subP2.plot(t[0:4200],near[0:4200], color='red', linestyle='dashed', linewidth = 0.8,label = "near_end")
+    subP1.legend(loc='upper right')
+    #subP2 = fig.add_subplot(212)
+    #subP2.plot(t2[0:4200],far[0:4200], color='black',  linewidth = 0.8,label = "far_end")
+    #subP2.plot(t[0:4200],near[0:4200], color='red', linestyle='dashed', linewidth = 0.8,label = "near_end")
     canvas = FigureCanvasTkAgg(fig, master=window)  # A tk.DrawingArea.
     canvas.draw()
     #canvas.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH, expand=1)  #pack method
-    canvas.get_tk_widget().grid(column=0, row=7, ipadx=50, ipady=15)  #grid method
+    canvas.get_tk_widget().grid(column=1, row=7, ipadx=50, ipady=15)  #grid method
 
     #grid method
     toolbarFrame = tk.Frame(master=window)
-    toolbarFrame.grid(column=0,row=10)
+    toolbarFrame.grid(column=1,row=8)
     toolbar = NavigationToolbar2Tk(canvas, toolbarFrame)
-    #def on_key_press(event):
-    #    print("you pressed {}".format(event.key))
-    #    key_press_handler(event, canvas, toolbar)
 
-    #canvas.mpl_connect("key_press_event", on_key_press)
-
-myFont = font.Font(size=18)
+myFont = font.Font(size=15)
 
 btn_r_p = tk.Button(window, text="Record and play music for AEC", bg="black", fg="white", command=AEC_Record_play)
 btn_r_p.grid(column=0, row=5)
@@ -196,6 +212,6 @@ def _quit():
 
 button = tk.Button(master=window, text="Quit", command=_quit)
 #button.pack(side=tkinter.BOTTOM)
-button.grid(column=8, row=11)
+button.grid(column=2, row=10)
 
 window.mainloop()
