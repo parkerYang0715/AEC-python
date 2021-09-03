@@ -30,7 +30,7 @@ def rls(x, d,  tap, lmbd , delta, thresh,Loop):
     h = np.zeros((tap, 1))
     P = np.eye(tap)*delta
     for k in range(0,Loop):
-        e = np.zeros(L-tap)
+        e = np.zeros(L)
         for n in range(L-tap):
             x_n = np.array(x[n:n+tap][::-1]).reshape(tap, 1)
             d_n = d[n+tap] 
@@ -53,7 +53,7 @@ def kalman(x, d, tap, sgm2v, Loop):
     I = np.eye(tap)
     
     for k in range(0,Loop):
-        e = np.zeros(L-tap)
+        e = np.zeros(L)
         for n in range(L-tap):
             x_n = np.array(x[n:n+tap][::-1]).reshape(1, tap)
             d_n = d[n+tap] 
@@ -72,7 +72,7 @@ def nlms(x, d,  tap, mu, Loop):
     L = min(len(x),len(d))
     h = np.zeros(tap)
     for k in range(0,Loop):
-        err = np.zeros(L-tap)
+        err = np.zeros(L)
         for n in range(L-tap):
             x_n = x[n:n+tap][::-1]
             d_n = d[n+tap] 
