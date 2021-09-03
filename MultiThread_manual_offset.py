@@ -22,9 +22,9 @@ fs = 16000  # Sampling frequency
 duration = 11  # Recording duration
 
 window = tk.Tk()
-window.title("AEC DEMO")
+window.title("System Elite AEC DEMO")
 window.geometry('1200x800')
-lbl = tk.Label(window, text="System Elite AEC", font=("Arial Bold", 16))
+lbl = tk.Label(window, text="System Elite AEC", font=("Arial Bold", 15))
 lbl.grid(column=0, row=0)
 
 # AEC far end file
@@ -32,13 +32,13 @@ cbList_lbl = tk.Label(window, text="far end file", font=("Arial Bold", 13))
 cbList_lbl.grid(column=0, row=1)
 
 comboList = ttk.Combobox(window, font=("TkDefaultFont", 13) )
-comboList['values']= ( "sp01_speech_16k","pno","Queen-AnotherOneBitestheDust_16k","sineWav400Hz","sineWav450Hz","sineWav500Hz")
+comboList['values']= ( "sp01_speech_16k","pno","Queen-AnotherOneBitestheDust_16k","sineWav400Hz","sineWav450Hz")
 comboList['state'] = 'readonly'
 comboList.current(3) #set the selected item
 comboList.grid(column=0, row=2)
 
-# AEC order
-cbList_lbl_order = tk.Label(window, text="AEC order", font=("Arial Bold", 13))
+# adaptive filter order
+cbList_lbl_order = tk.Label(window, text="adaptive filter order", font=("Arial Bold", 13))
 cbList_lbl_order.grid(column=1, row=1)
 
 combo_order = ttk.Combobox(window, font=("TkDefaultFont", 13), width=8 )
@@ -73,7 +73,7 @@ print(float( combo_DTD_TH.get() ))
 cbList_lbl_step = tk.Label(window, text="step size", font=("Arial Bold", 13))
 cbList_lbl_step.grid(column=1, row=3)
 
-combo_step = ttk.Combobox(window, font=("TkDefaultFont", 13), width=10 )
+combo_step = ttk.Combobox(window, font=("TkDefaultFont", 13), width=8 )
 combo_step['values']= ( "0.002","0.003","0.004","0.005","0.006")
 combo_step.current(2) #set the selected item
 combo_step.grid(column=1, row=4)
@@ -82,28 +82,45 @@ combo_step.grid(column=1, row=4)
 lbl_offset = tk.Label(window, text="offset", font=("Arial Bold", 13))
 lbl_offset.grid(column=2, row=3)
 
-offset_inp = tk.Entry(window, font=("TkDefaultFont", 13),width=8)
-offset_inp.insert(-1, '640')
+offset_inp = tk.Entry(window, font=("TkDefaultFont", 13),width=7)
+offset_inp.insert(-1, '680')
 offset_inp.grid(column=2, row=4)
 near_end = [0,0]
 far_end= [0,0]
-def LMS_loop(far_end,near_end,tap,mu,thresh,Loop):
-    h=np.zeros( tap )
-    sig_len = len(near_end)
+
+#def LMS_loop(far_end,near_end,tap,mu,thresh,Loop):  #slower
+#    h=np.zeros( tap )
+#    sig_len = len(near_end)
+#    for k in range(0,Loop):
+#        err = np.zeros(len(near_end))
+#        for i in range(tap-1,sig_len):
+#            y=0
+#            e=0
+#            for j in range(0,tap):
+#                y=y+h[j]*far_end[i-j]
+#            e = near_end[i] - y
+#            far_end_abs_max = max(map(abs, far_end[i-32:i]  ))
+#            if( far_end_abs_max > thresh*abs(near_end[i]) ):
+#                for j in range(0,tap):
+#                    product = e * far_end[i-j]
+#                    h[j]=h[j]+2*mu*product
+#            err[i]=e
+#    return err
+
+def lms(x, d, tap, mu,thresh,Loop):  #faster
+    L = min(len(x),len(d))
+    h = np.zeros(tap)
     for k in range(0,Loop):
-        err = np.zeros(len(near_end))
-        for i in range(tap-1,sig_len):
-            y=0
-            e=0
-            for j in range(0,tap):
-                y=y+h[j]*far_end[i-j]
-            e = near_end[i] - y
-            far_end_abs_max = max(map(abs, far_end[i-32:i]  ))
-            if( far_end_abs_max > thresh*abs(near_end[i]) ):
-                for j in range(0,tap):
-                    product = e * far_end[i-j]
-                    h[j]=h[j]+2*mu*product
-            err[i]=e
+        err = np.zeros(L)
+        for n in range(L-tap):  # n = 0 : L-tap
+            x_n = x[n:n+tap][::-1] # x_n = [ x[tap+n],x[tap+n-1],x[tap+n-2],...,x[n]  ]
+            d_n = d[n+tap] 
+            y_n = np.dot(h, x_n.T)  #x: far_end
+            e_n = d_n - y_n  #d: near_end
+            far_end_abs_max = max(map(abs, x_n[0:32]  ))
+            if( far_end_abs_max > thresh*abs(d[n]) ):
+                h = h + 2*mu *e_n * x_n
+            err[n+tap] = e_n
     return err
 
 def record_fun(dur):
@@ -187,7 +204,7 @@ def call_AEC(near_end,far_end):
     for i in range(0, sigLen_far ):
         t2[i] = i / fs
     
-    aec_out=LMS_loop(far_end,near_end,order,step,threshold,1)
+    aec_out=lms(far_end,near_end,order,step,threshold,1)
     plt_result(t, near_end, aec_out, t2, far_end )
 
     AEC_out=aec_out*ii16.max
@@ -197,15 +214,15 @@ def call_AEC(near_end,far_end):
 
 
 def plt_offset(t,far,near):
-    fig = Figure(figsize=(4, 3), dpi=100)
+    fig = Figure(figsize=(3, 3), dpi=100)
     subP1 = fig.add_subplot(211)
-    subP1.plot(t[0:4500],far[0:4500], color='black', linewidth = 0.8, label = "far_end")
-    subP1.plot(t[0:4500],near[0:4500], color='red', linestyle='dashed',  linewidth = 0.8,label = "near_end")
+    subP1.plot(t[900:4500],far[900:4500], color='black', linewidth = 0.8, label = "far_end")
+    subP1.plot(t[900:4500],near[900:4500], color='red', linestyle='dashed',  linewidth = 0.8,label = "near_end")
     subP1.legend(loc='upper left')
     offset = int( offset_inp.get() )
     subP2 = fig.add_subplot(212)
-    subP2.plot(t[800:4500],far[800:4500], color='black', linewidth = 0.8,label = "far_end")
-    subP2.plot(t[800:4500],near[800+offset:4500+offset], color='red', linestyle='dashed',  linewidth = 0.8,label = "near_offset")
+    subP2.plot(t[900:4500],far[900:4500], color='black', linewidth = 0.8,label = "far_end")
+    subP2.plot(t[900:4500],near[900+offset:4500+offset], color='red', linestyle='dashed',  linewidth = 0.8,label = "near_offset")
     subP2.legend(loc='upper left')
     canvas = FigureCanvasTkAgg(fig, master=window)  
     canvas.draw()
@@ -223,8 +240,8 @@ def plt_result(t,near,err,t2,far):
     subP1.plot(t,err, color='blue', linestyle='dashed', linewidth = 0.8,label = "err out")
     subP1.legend(loc='upper left')
     subP2 = fig.add_subplot(212)
-    subP2.plot(t2[800:4500],far[800:4500], color='black',  linewidth = 0.8,label = "far_end")
-    subP2.plot(t[800:4500],near[800:4500], color='red', linestyle='dashed', linewidth = 0.8,label = "near_end")
+    subP2.plot(t2[900:4500],far[900:4500], color='black',  linewidth = 0.8,label = "far_end")
+    subP2.plot(t[900:4500],near[900:4500], color='red', linestyle='dashed', linewidth = 0.8,label = "near_end")
     subP2.legend(loc='upper left')
     canvas = FigureCanvasTkAgg(fig, master=window)  # A tk.DrawingArea.
     canvas.draw()
@@ -236,17 +253,40 @@ def plt_result(t,near,err,t2,far):
     toolbarFrame.grid(column=1,row=8)
     toolbar = NavigationToolbar2Tk(canvas, toolbarFrame)
 
-myFont = font.Font(size=15)
+def play_recorded_nearend():
+    lbl.configure(text="play recorded near end signal")
+    targetFile = comboList.get()
+    play_file = targetFile+'_nearend.wav'
+    wave_obj = sa.WaveObject.from_wave_file( play_file )
+    play_obj = wave_obj.play()  #play
+
+def play_err():
+    lbl.configure(text="play recorded near end signal")
+    offset = int( offset_inp.get() )
+    play_file = comboList.get()+'_offset_'+str(offset)+'_AEC_out.wav'
+    wave_obj = sa.WaveObject.from_wave_file( play_file )
+    play_obj = wave_obj.play()  #play
+
+myFont = font.Font(family='Tahoma',size=15)
 
 btn_r_p = tk.Button(window, text="Record and play music for AEC", bg="black", fg="white", command=AEC_Record_play)
 btn_r_p.grid(column=0, row=5)
 btn_r_p['font'] = myFont
 
-btn_AEC = tk.Button(window, text="AEC!", command=lambda: call_AEC(near_end,far_end)   )
+btn_AEC = tk.Button(window, text="AEC!", bg="black", fg="white", command=lambda: call_AEC(near_end,far_end)   )
 btn_AEC.grid(column=1,row=5)
 btn_AEC['font'] = myFont
 
+btn_p_near= tk.Button(window, text="play near end", bg="black", fg="white", command=play_recorded_nearend)
+btn_p_near.grid(column=2, row=6)
+btn_p_near['font'] = myFont
 
+btn_p_er= tk.Button(window, text="play err out", bg="black", fg="white", command=play_err)
+btn_p_er.grid(column=2, row=7)
+btn_p_er['font'] = myFont
+
+
+    
 def _quit():
     window.quit()     # stops mainloop
     window.destroy()  # this is necessary on Windows to prevent
