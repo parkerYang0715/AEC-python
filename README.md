@@ -1,5 +1,10 @@
 newest version:  MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
 
+LMS filter:    
+https://github.com/ewan-xu/pyaec/blob/main/adaptive_filter/lms.py    
+
+
+
 #ref: https://www.geeksforgeeks.org/create-a-voice-recorder-using-python/
 # user should install these three packages in terminal before start
 pip3 install sounddevice
