@@ -1,4 +1,6 @@
-newest version:  MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
+![plot](AEC_DEMO_Python_realtime.jpg)
+
+offline DEMO:  MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
 
 # LMS filter ref    
 https://github.com/ewan-xu/pyaec/blob/main/adaptive_filter/lms.py     
