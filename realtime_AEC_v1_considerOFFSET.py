@@ -112,6 +112,11 @@ farpAud  = pyaudio.PyAudio()  #for far end playing
 _VARS['NearEndData'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 _VARS['FarEndData'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 _VARS['errOut'] = np.zeros(CHUNK).astype(np.int16)  # INIT
+_VARS['FarEndPrev1'] = np.zeros(CHUNK).astype(np.int16)  # for offset
+_VARS['FarEndPrev2'] = np.zeros(CHUNK).astype(np.int16)  # for offset
+_VARS['FarEndPrev3'] = np.zeros(CHUNK).astype(np.int16)  # for offset
+_VARS['FarEndPrev4'] = np.zeros(CHUNK).astype(np.int16)  # for offset
+_VARS['FarEndPrev5'] = np.zeros(CHUNK).astype(np.int16)  # for offset
 
 # INIT Pyplot:
 plt.style.use( 'seaborn-white')     #'dark_background' 'ggplot' , 'seaborn-darkgrid'
@@ -121,9 +126,6 @@ plt.style.use( 'seaborn-white')     #'dark_background' 'ggplot' , 'seaborn-darkg
 
 _VARS['xData'] = np.linspace(0, CHUNK, num=CHUNK, dtype=int)
 drawPlot()   # for matplotlib
-
-# farend: x[-tap+1], ... , x[0]    ,   x[1] , ... ,  x[frame_count-1]
-#   =>    x[0]   ,      ...,  x[tap-1],  x[tap], ..., x [frame_count+tap-2]
   
 def lms(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC  # to do:  need to consider previous buffer
     L = min(len(x)-tap+1,len(d))  # if len(x)=1024+127 => L=1024+127-128+1=1024
@@ -139,7 +141,7 @@ def lms(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC  # to do:  nee
             e_n = d_n - y_n  #d: near_end
             far_end_abs_max = max(map(abs, x_n[0:32]  ))
             if( far_end_abs_max > thresh*abs(d[n]) ):
-                _VARS['h_LMS'] = _VARS['h_LMS'] + 2*mu *e_n * x_n
+                _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff']*2*mu *e_n * x_n
             err[n] = e_n   #has been modified @ 2021/Sep/8  11:24 p.m.
     return err
 
@@ -188,12 +190,6 @@ def playFarend_Callback(in_data, frame_count, time_info, status):
     
     _VARS['errOut'] =np.int16(err*32767)  #_VARS['NearEndData'] #  #np.zeros( int(0.5*len(data)) ).astype(np.int16)
 
-    #----test output sin wave at ch2-----
-    #t_samples = np.arange(frame_count)
-    #waveform = np.sin(2 * np.pi * 512 * t_samples / 16000)
-    #waveform *= 0.7
-    #_VARS['errOut']= np.int16(waveform * 32767)
-    #----end test output sin wave at ch2----
 
     # len according to far end wav file
     data = np.zeros(len(data)).astype(np.int16)
@@ -229,12 +225,6 @@ def record_and_play():
     _VARS['nearend_all'] = np.zeros( 1 ).astype(np.int16)  # for debug
     _VARS['farend_all'] = np.zeros( 1 ).astype(np.int16)    # for debug
     
-    
-    _VARS['FarEndPrev1'] = np.zeros(CHUNK).astype(np.int16)  # for offset
-    _VARS['FarEndPrev2'] = np.zeros(CHUNK).astype(np.int16)  # for offset
-    _VARS['FarEndPrev3'] = np.zeros(CHUNK).astype(np.int16)  # for offset
-    _VARS['FarEndPrev4'] = np.zeros(CHUNK).astype(np.int16)  # for offset
-    _VARS['FarEndPrev5'] = np.zeros(CHUNK).astype(np.int16)  # for offset
 
     FARENDfile = values['farendFile']+'.wav'  # prepare for playing far end wav file
     _VARS['wf_far'] = wave.open(FARENDfile, 'rb')

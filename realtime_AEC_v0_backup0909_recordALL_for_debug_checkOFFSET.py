@@ -132,7 +132,7 @@ def lms(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC  # to do:  nee
             e_n = d_n - y_n  #d: near_end
             far_end_abs_max = max(map(abs, x_n[0:32]  ))
             if( far_end_abs_max > thresh*abs(d[n]) ):
-                _VARS['h_LMS'] = _VARS['h_LMS'] + 2*mu *e_n * x_n
+                _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff'] *2*mu *e_n * x_n
             err[n] = e_n   #has been modified @ 2021/Sep/8  11:24 p.m.
     return err
 
