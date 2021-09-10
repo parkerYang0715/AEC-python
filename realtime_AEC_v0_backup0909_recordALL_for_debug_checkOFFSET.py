@@ -21,7 +21,6 @@ _VARS = {'window': False,
             'ax': False,
             'ax2': False,
             'xData': False,
-            'yData': False,
             'Line_far': False,
             'Line_near': False,
             'Line_near2': False,
@@ -39,7 +38,7 @@ CHUNK = 1024  # Samples: 1024,  512, 256, 128
 INTERVAL = 1  # Sampling Interval in Seconds ie Interval to listen
 TIMEOUT = 20  # In ms for the event loop
 SIZE_X= CHUNK
-SIZE_Y=34000
+SIZE_Y=33500
 
 layout = [  [sg.Canvas(key='figCanvas')],   # for matplotlib        
             #[sg.ProgressBar(4000, orientation='h', size=(20, 20), key='-PROG-')],
@@ -49,7 +48,7 @@ layout = [  [sg.Canvas(key='figCanvas')],   # for matplotlib
             sg.Text('AEC ON:1 OFF:0',size=(13, 1), font=AppFont),
             sg.Combo(['1','0'], default_value='1',size=(8, 1), font=AppFont, key='ON_OFF'),
             sg.Text('Choose wav files',size=(15, 1), font=AppFont),
-            sg.Combo(['pno','sp01_speech_16k','sineWav400Hz','sineWav360Hz'], default_value='pno',size=(16, 1), font=AppFont, key='farendFile') ],
+            sg.Combo(['pno','sp02','sp01_speech_16k','AECtest_sine','sineWav360Hz','flower_16k_cut_mono'], default_value='pno',size=(16, 1), font=AppFont, key='farendFile') ],
             [sg.Text('adaptive filter order',size=(18, 1), font=AppFont),
             sg.Combo(['80','100','128','160','240'], default_value='128',size=(16, 1), font=AppFont, key='order') ],
             [sg.Text('step size',size=(18, 1), font=AppFont),
@@ -68,22 +67,25 @@ def draw_figure(canvas, figure):
     return figure_canvas_agg
 
 def drawPlot():
-    _VARS['pltFig'] = plt.figure( figsize=(10, 5) )
+    _VARS['pltFig'] = plt.figure( figsize=(11, 6) )
     
-    #plt.plot(_VARS['xData'], _VARS['yData'], '--k')            # way1
     _VARS['ax'] = _VARS['pltFig'].add_subplot(211)
-    _VARS['Line_far'], = _VARS['ax'].plot(_VARS['xData'], _VARS['yData'], 'k', label = 'far_end')   # way2
-    _VARS['Line_near'], = _VARS['ax'].plot(_VARS['xData'], _VARS['yData'], 'r--', label = 'near_end')
+    _VARS['Line_far'], = _VARS['ax'].plot(_VARS['xData'], _VARS['FarEndData'], 'k', label = 'far_end')  
+    _VARS['Line_near'], = _VARS['ax'].plot(_VARS['xData'],_VARS['NearEndData'], 'r--', label = 'near_end')
     plt.xlim(-2,SIZE_X+2)
     plt.ylim(-SIZE_Y, SIZE_Y)
+    plt.yticks(np.arange(-32768, 32769, 16384))
     _VARS['ax'] .legend(loc='upper left')
     
     _VARS['ax2'] = _VARS['pltFig'].add_subplot(212)
-    _VARS['Line_near2'], = _VARS['ax2'].plot(_VARS['xData'], _VARS['yData'], 'r--', label = 'near_end')
-    _VARS['Line_err'], = _VARS['ax2'].plot(_VARS['xData'], _VARS['yData'], 'g-.', label = 'err')
+    _VARS['Line_near2'], = _VARS['ax2'].plot(_VARS['xData'], _VARS['NearEndData'], 'r--', label = 'near_end')
+    _VARS['Line_err'], = _VARS['ax2'].plot(_VARS['xData'], _VARS['errOut'], 'g-.', label = 'err')
     plt.xlim(-2,SIZE_X+2)
     plt.ylim(-SIZE_Y, SIZE_Y)
+    plt.yticks(np.arange(-32768, 32769, 16384))
     _VARS['ax2'] .legend(loc='upper left')
+
+    plt.tight_layout()
     _VARS['fig_agg'] = draw_figure( _VARS['window']['figCanvas'].TKCanvas, _VARS['pltFig'])
 
 def updatePlot(nearend, farend,err):
@@ -102,14 +104,16 @@ def updatePlot(nearend, farend,err):
 # INIT
 pAud = pyaudio.PyAudio()  #for near end playing
 farpAud  = pyaudio.PyAudio()  #for far end playing
+_VARS['NearEndData'] = np.zeros(CHUNK).astype(np.int16)  # INIT
+_VARS['FarEndData'] = np.zeros(CHUNK).astype(np.int16)  # INIT
+_VARS['errOut'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 
 # INIT Pyplot:
-plt.style.use( 'seaborn-whitegrid')     #'dark_background' 'ggplot' , 'seaborn-darkgrid'
+plt.style.use('seaborn-white')     #'dark_background' 'ggplot' , 'seaborn-darkgrid'
 # 'seaborn-pastel', 'seaborn-poster', 'seaborn-talk', 'seaborn-ticks',
 # 'seaborn-white', 'seaborn-whitegrid', 'seaborn', 'Solarize_Light2'
 #https://matplotlib.org/stable/gallery/style_sheets/style_sheets_reference.html
 _VARS['xData'] = np.linspace(0, CHUNK, num=CHUNK, dtype=int)
-_VARS['yData'] = np.zeros(CHUNK)
 drawPlot()   # for matplotlib
 
 # farend: x[-tap+1], ... , x[0]    ,   x[1] , ... ,  x[frame_count-1]
