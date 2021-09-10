@@ -1,7 +1,12 @@
-real time DEMO: realtime_AEC_v1_considerOFFSET.py
+# Real-time DEMO: realtime_AEC_v1_considerOFFSET.py
 ![plot](AEC_DEMO_Python_realtime.jpg)
 
-offline DEMO:  MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
+if you want to change status smoothly (from AEC ON to OFF or OFF to ON), add the ON_OFF variable (1 or 0) in the adaptive update equation.     
+if( far_end_abs_max > thresh*abs(d[n]) ):   
+  _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff']*2*mu *e_n * x_n    
+
+
+offline DEMO: MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
 
 # LMS filter ref    
 https://github.com/ewan-xu/pyaec/blob/main/adaptive_filter/lms.py     
