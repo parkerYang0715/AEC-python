@@ -1,18 +1,26 @@
-# Real-time DEMO: realtime_AEC_v1_considerOFFSET.py
-![plot](AEC_DEMO_Python_realtime.jpg)
+# Real-time DEMO: realtime_AEC_v2_consider_TAPS.py
+![plot](AEC_DEMO_Python_realtime.jpg)   
 
+NOTE1:   
 if you want to change status smoothly (from AEC ON to OFF or OFF to ON), add the ON_OFF variable (1 or 0) in the adaptive update equation.     
 if( far_end_abs_max > thresh*abs(d[n]) ):   
   _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff']*2*mu *e_n * x_n    
 
+NOTE2:    
+The frame length = 1024    
+Buffersize = order -1   eg. order = 128  buffer size = 127    
+BUT!!  the OFFSET ~= 4005   (according to experiment)
+So the far_end input array = f[-4005-127:-4005+1024]   =>     4005+127-1024*4=36  =>  1024-36 = 988,    127-36 = 91
+>>farend = np.concatenate((_VARS['FarEndPrev5'][ 988 : : ], _VARS['FarEndPrev4'] )) 
+>>farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )
 
-offline DEMO: MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
+# Offline DEMO: MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
 
-# LMS filter ref    
+LMS filter ref:   
 https://github.com/ewan-xu/pyaec/blob/main/adaptive_filter/lms.py     
 
-# voice recorder ref   
-https://www.geeksforgeeks.org/create-a-voice-recorder-using-python/
+voice recorder ref:       
+https://www.geeksforgeeks.org/create-a-voice-recorder-using-python/   
 
 
 # user should install these three packages in terminal before start
