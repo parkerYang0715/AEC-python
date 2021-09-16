@@ -11,8 +11,16 @@ The frame length = 1024
 Buffersize = order -1   eg. order = 128  buffer size = 127    
 BUT!!  the OFFSET ~= 4005   (according to experiment)
 So the far_end input array = f[-4005-127:-4005+1024]   =>     4005+127-1024*4=36  =>  1024-36 = 988,    127-36 = 91
->>farend = np.concatenate((_VARS['FarEndPrev5'][ 988 : : ], _VARS['FarEndPrev4'] )) 
+>>farend = np.concatenate((_VARS['FarEndPrev5'][ 988 : : ], _VARS['FarEndPrev4'] ))       
 >>farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )
+
+Similarly,
+>>elif(int(values['order']) == 100):    
+>>>farend = np.concatenate((_VARS['FarEndPrev5'][ 1016 : : ], _VARS['FarEndPrev4'] ))     
+>>>farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )    
+>>elif(int(values['order']) == 80):   
+>>>farend = np.concatenate((_VARS['FarEndPrev4'][ 12 : : ], _VARS['FarEndPrev3'][:91:] ))    
+
 
 # Offline DEMO: MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
 
