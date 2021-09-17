@@ -58,9 +58,10 @@ layout = [  [sg.Canvas(key='figCanvas')],   # for matplotlib
             sg.Combo(['1','0'], default_value='1',size=(8, 1), font=AppFont, key='ON_OFF'),
             sg.Text('Choose wav files',size=(15, 1), font=AppFont),
             sg.Combo(['pno','sp02_p','sp01_speech_16k','AECtest_sine2','sineWav360Hz','sineWav400Hz',
-                      'flower_16k_cut_mono','dream_16k_cut_mono'], default_value='pno',size=(16, 1), font=AppFont, key='farendFile') ],
+                      'flower_16k_cut_mono','dream_16k_cut_mono','TakeOn_Me_16k',
+                      'underPrressure_16k'], default_value='pno',size=(16, 1), font=AppFont, key='farendFile') ],
             [sg.Text('adaptive filter order',size=(18, 1), font=AppFont),
-            sg.Combo(['64','80','100','128'], default_value='128',size=(16, 1), font=AppFont, key='order') ],
+            sg.Combo(['64','80','100','128','160'], default_value='128',size=(16, 1), font=AppFont, key='order') ],
             [sg.Text('step size',size=(18, 1), font=AppFont),
             sg.Combo(['0.002','0.004','0.006','0.008'], default_value='0.004',size=(16, 1), font=AppFont, key='mu') ]
             ]
@@ -91,7 +92,7 @@ def drawPlot():
     _VARS['ax2'] = _VARS['pltFig'].add_subplot(212)
     _VARS['Line_near2'], = _VARS['ax2'].plot(_VARS['xData_acc'], _VARS['NearEndData_acc'], 'r--', label = 'near_end')
     _VARS['Line_err'], = _VARS['ax2'].plot(_VARS['xData_acc'], _VARS['errOut_acc'], 'g-.', label = 'err')
-    plt.xlim(-2,40*SIZE_X+2)
+    plt.xlim(-2,52*SIZE_X+2)
     plt.ylim(-SIZE_Y, SIZE_Y)
     plt.yticks(np.arange(-32768, 32769, 16384))
 
@@ -107,10 +108,10 @@ def updatePlot(nearend, farend,err):
     # -------end subplot(211)-----------
 
     # ----------- subplot(212)-----------
-    if(_VARS['pltCNT']>39):
+    if(_VARS['pltCNT']>51):
         _VARS['pltCNT']=0
-        _VARS['NearEndData_acc'] = np.zeros(40*CHUNK).astype(np.int16)  # INIT
-        _VARS['errOut_acc'] = np.zeros(40*CHUNK).astype(np.int16)  # INIT
+        _VARS['NearEndData_acc'] = np.zeros(52*CHUNK).astype(np.int16)  # INIT
+        _VARS['errOut_acc'] = np.zeros(52*CHUNK).astype(np.int16)  # INIT
 
     _VARS['NearEndData_acc'][ _VARS['pltCNT']*CHUNK : (_VARS['pltCNT']+1)*CHUNK : ] = nearend
     _VARS['errOut_acc'][ _VARS['pltCNT']*CHUNK : (_VARS['pltCNT']+1)*CHUNK : ] = err
@@ -128,6 +129,16 @@ def updatePlot(nearend, farend,err):
 
 # INIT
 pAud = pyaudio.PyAudio()  #for near end playing
+pAud.get_default_output_device_info()
+info = pAud.get_host_api_info_by_index(0)
+numdevices = info.get('deviceCount')
+for i in range (0,numdevices):
+    if pAud.get_device_info_by_host_api_device_index(0,i).get('maxInputChannels')>0:
+        print("Input Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))
+
+    if pAud.get_device_info_by_host_api_device_index(0,i).get('maxOutputChannels')>0:
+        print("Output Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))
+
 farpAud  = pyaudio.PyAudio()  #for far end playing
 _VARS['pltCNT'] = 0    # range from 0~40
 _VARS['FarEndPrev1'] = np.zeros(CHUNK).astype(np.int16)  # for offset
@@ -145,9 +156,9 @@ _VARS['FarEndData'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 _VARS['NearEndData'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 _VARS['errOut'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 _VARS['xData'] = np.linspace(0, CHUNK, num=CHUNK, dtype=int)
-_VARS['xData_acc'] = np.linspace(0, 40*CHUNK, num=40*CHUNK, dtype=int)
-_VARS['NearEndData_acc'] = np.zeros(40*CHUNK).astype(np.int16)  # INIT
-_VARS['errOut_acc'] = np.zeros(40*CHUNK).astype(np.int16)  # INIT
+_VARS['xData_acc'] = np.linspace(0, 52*CHUNK, num=52*CHUNK, dtype=int)
+_VARS['NearEndData_acc'] = np.zeros(52*CHUNK).astype(np.int16)  # INIT
+_VARS['errOut_acc'] = np.zeros(52*CHUNK).astype(np.int16)  # INIT
 drawPlot()   
   
 def lms(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC  # to do:  need to consider previous buffer
@@ -212,6 +223,9 @@ def playFarend_Callback(in_data, frame_count, time_info, status):
         farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )
     elif(int(values['order']) == 80):
         farend = np.concatenate((_VARS['FarEndPrev4'][ 12 : : ], _VARS['FarEndPrev3'][:91:] ))
+    elif(int(values['order']) == 160):
+        farend = np.concatenate((_VARS['FarEndPrev5'][ 956 : : ], _VARS['FarEndPrev4'] )) 
+        farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )
     #if(int(values['order']) == 64):
     else:
         farend = np.concatenate((_VARS['FarEndPrev4'][ 28 : : ], _VARS['FarEndPrev3'][:91:] ))
