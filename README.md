@@ -43,6 +43,16 @@ for i in range (0,numdevices):
 &nbsp;&nbsp;  if pAud.get_device_info_by_host_api_device_index(0,i).get('maxOutputChannels')>0:    
 &nbsp;&nbsp;&nbsp;&nbsp;  print("Output Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))    
 
+output:   
+Input Device id  0  -  Microsoft Sound Mapper - Input    
+Input Device id  1  -  麥克風 (2- Fantech Leviosa)    
+Input Device id  2  -  Microphone Array (Intel® 智慧型音效技    
+Output Device id  3  -  Microsoft Sound Mapper - Output   
+Output Device id  4  -  喇叭 (EDIFIER R19U)    
+Output Device id  5  -  Realtek HD Audio 2nd output (Re    
+Output Device id  6  -  喇叭 (Realtek(R) Audio)   
+Output Device id  7  -  喇叭 (2- Fantech Leviosa)   
+
 # User should install these three packages in terminal before start
 pip3 install sounddevice
 pip3 install wavio
