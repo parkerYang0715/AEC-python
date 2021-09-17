@@ -77,7 +77,7 @@ def draw_figure(canvas, figure):
     return figure_canvas_agg
 
 def drawPlot():
-    _VARS['pltFig'] = plt.figure( figsize=(9, 5) )
+    _VARS['pltFig'] = plt.figure( figsize=(10, 5.2))
     # real time (faster)
     _VARS['ax'] = _VARS['pltFig'].add_subplot(211)
     _VARS['Line_far'], = _VARS['ax'].plot(_VARS['xData'], _VARS['FarEndData'], 'k', label = 'far_end')  
@@ -91,9 +91,10 @@ def drawPlot():
     _VARS['ax2'] = _VARS['pltFig'].add_subplot(212)
     _VARS['Line_near2'], = _VARS['ax2'].plot(_VARS['xData_acc'], _VARS['NearEndData_acc'], 'r--', label = 'near_end')
     _VARS['Line_err'], = _VARS['ax2'].plot(_VARS['xData_acc'], _VARS['errOut_acc'], 'g-.', label = 'err')
-    plt.xlim(-2,25*SIZE_X+2)
+    plt.xlim(-2,40*SIZE_X+2)
     plt.ylim(-SIZE_Y, SIZE_Y)
     plt.yticks(np.arange(-32768, 32769, 16384))
+
     _VARS['ax2'].legend(loc='upper left')
 
     plt.tight_layout()
@@ -106,10 +107,10 @@ def updatePlot(nearend, farend,err):
     # -------end subplot(211)-----------
 
     # ----------- subplot(212)-----------
-    if(_VARS['pltCNT']>24):
+    if(_VARS['pltCNT']>39):
         _VARS['pltCNT']=0
-        _VARS['NearEndData_acc'] = np.zeros(25*CHUNK).astype(np.int16)  # INIT
-        _VARS['errOut_acc'] = np.zeros(25*CHUNK).astype(np.int16)  # INIT
+        _VARS['NearEndData_acc'] = np.zeros(40*CHUNK).astype(np.int16)  # INIT
+        _VARS['errOut_acc'] = np.zeros(40*CHUNK).astype(np.int16)  # INIT
 
     _VARS['NearEndData_acc'][ _VARS['pltCNT']*CHUNK : (_VARS['pltCNT']+1)*CHUNK : ] = nearend
     _VARS['errOut_acc'][ _VARS['pltCNT']*CHUNK : (_VARS['pltCNT']+1)*CHUNK : ] = err
@@ -128,7 +129,7 @@ def updatePlot(nearend, farend,err):
 # INIT
 pAud = pyaudio.PyAudio()  #for near end playing
 farpAud  = pyaudio.PyAudio()  #for far end playing
-_VARS['pltCNT'] = 0    # range from 0~25
+_VARS['pltCNT'] = 0    # range from 0~40
 _VARS['FarEndPrev1'] = np.zeros(CHUNK).astype(np.int16)  # for offset
 _VARS['FarEndPrev2'] = np.zeros(CHUNK).astype(np.int16)  # for offset
 _VARS['FarEndPrev3'] = np.zeros(CHUNK).astype(np.int16)  # for offset
@@ -144,9 +145,9 @@ _VARS['FarEndData'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 _VARS['NearEndData'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 _VARS['errOut'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 _VARS['xData'] = np.linspace(0, CHUNK, num=CHUNK, dtype=int)
-_VARS['xData_acc'] = np.linspace(0, 25*CHUNK, num=25*CHUNK, dtype=int)
-_VARS['NearEndData_acc'] = np.zeros(25*CHUNK).astype(np.int16)  # INIT
-_VARS['errOut_acc'] = np.zeros(25*CHUNK).astype(np.int16)  # INIT
+_VARS['xData_acc'] = np.linspace(0, 40*CHUNK, num=40*CHUNK, dtype=int)
+_VARS['NearEndData_acc'] = np.zeros(40*CHUNK).astype(np.int16)  # INIT
+_VARS['errOut_acc'] = np.zeros(40*CHUNK).astype(np.int16)  # INIT
 drawPlot()   
   
 def lms(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC  # to do:  need to consider previous buffer
@@ -220,7 +221,7 @@ def playFarend_Callback(in_data, frame_count, time_info, status):
     #print(str( int(values['order']) +1023   ))
     # Acoustic echo cancellation by LMS adaptive filter
     err = lms(farend/32767, _VARS['NearEndData']/32767, int(values['order']), 0.004,0.5,1)  
-    err=err*1.5 #enhance the err output (make it obvious to observe)
+    #err=err*1.5 #enhance the err output (make it obvious to observe)
     _VARS['errOut'] =np.int16(err*32767)  #_VARS['NearEndData'] #  #np.zeros( int(0.5*len(data)) ).astype(np.int16)
 
     try:
