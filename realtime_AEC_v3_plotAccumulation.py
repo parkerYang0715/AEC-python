@@ -57,7 +57,7 @@ layout = [  [sg.Canvas(key='figCanvas')],   # for matplotlib
             sg.Text('AEC ON:1 OFF:0',size=(13, 1), font=AppFont),
             sg.Combo(['1','0'], default_value='1',size=(8, 1), font=AppFont, key='ON_OFF'),
             sg.Text('Choose wav files',size=(15, 1), font=AppFont),
-            sg.Combo(['pno','sp02_p','sp01_speech_16k','AECtest_sine','sineWav360Hz','sineWav400Hz',
+            sg.Combo(['pno','sp02_p','sp01_speech_16k','AECtest_sine2','sineWav360Hz','sineWav400Hz',
                       'flower_16k_cut_mono','dream_16k_cut_mono'], default_value='pno',size=(16, 1), font=AppFont, key='farendFile') ],
             [sg.Text('adaptive filter order',size=(18, 1), font=AppFont),
             sg.Combo(['64','80','100','128'], default_value='128',size=(16, 1), font=AppFont, key='order') ],
