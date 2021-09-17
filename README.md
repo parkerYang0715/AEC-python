@@ -12,15 +12,15 @@ The frame length = 1024
 Buffersize = order -1   eg. order = 128  buffer size = 127    
 BUT!!  the OFFSET ~= 4005   (according to experiment)
 So the far_end input array = f[-4005-127:-4005+1024]   =>     4005+127-1024*4=36  =>  1024-36 = 988,    127-36 = 91
->>farend = np.concatenate((_VARS['FarEndPrev5'][ 988 : : ], _VARS['FarEndPrev4'] ))       
->>farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )
+&nbsp;&nbsp;farend = np.concatenate((_VARS['FarEndPrev5'][ 988 : : ], _VARS['FarEndPrev4'] ))       
+&nbsp;&nbsp;farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )
 
 Similarly,
->>elif(int(values['order']) == 100):    
->>  farend = np.concatenate((_VARS['FarEndPrev5'][ 1016 : : ], _VARS['FarEndPrev4'] ))     
->>  farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )    
->>elif(int(values['order']) == 80):   
->>  farend = np.concatenate((_VARS['FarEndPrev4'][ 12 : : ], _VARS['FarEndPrev3'][:91:] ))    
+&nbsp;&nbsp;  elif(int(values['order']) == 100):    
+&nbsp;&nbsp;&nbsp;&nbsp;  farend = np.concatenate((_VARS['FarEndPrev5'][ 1016 : : ], _VARS['FarEndPrev4'] ))     
+&nbsp;&nbsp;&nbsp;&nbsp;  farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )    
+&nbsp;&nbsp;  elif(int(values['order']) == 80):   
+&nbsp;&nbsp;&nbsp;&nbsp;  farend = np.concatenate((_VARS['FarEndPrev4'][ 12 : : ], _VARS['FarEndPrev3'][:91:] ))    
 
 
 # Offline DEMO: 
@@ -38,10 +38,10 @@ pAud.get_default_output_device_info()
 info = pAud.get_host_api_info_by_index(0)    
 numdevices = info.get('deviceCount')    
 for i in range (0,numdevices):    
-&nbsp;if pAud.get_device_info_by_host_api_device_index(0,i).get('maxInputChannels')>0:    
-&nbsp;&nbsp;print("Input Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))   
-&nbsp;if pAud.get_device_info_by_host_api_device_index(0,i).get('maxOutputChannels')>0:    
-&nbsp;&nbsp;print("Output Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))    
+&nbsp;&nbsp;  if pAud.get_device_info_by_host_api_device_index(0,i).get('maxInputChannels')>0:    
+&nbsp;&nbsp;&nbsp;&nbsp;  print("Input Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))   
+&nbsp;&nbsp;  if pAud.get_device_info_by_host_api_device_index(0,i).get('maxOutputChannels')>0:    
+&nbsp;&nbsp;&nbsp;&nbsp;  print("Output Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))    
 
 # User should install these three packages in terminal before start
 pip3 install sounddevice
