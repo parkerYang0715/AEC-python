@@ -38,10 +38,10 @@ pAud.get_default_output_device_info()
 info = pAud.get_host_api_info_by_index(0)    
 numdevices = info.get('deviceCount')    
 for i in range (0,numdevices):    
-</pre>if pAud.get_device_info_by_host_api_device_index(0,i).get('maxInputChannels')>0:    
-</pre></pre>print("Input Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))   
-</pre>if pAud.get_device_info_by_host_api_device_index(0,i).get('maxOutputChannels')>0:    
-</pre></pre>print("Output Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))    
+<br />if pAud.get_device_info_by_host_api_device_index(0,i).get('maxInputChannels')>0:    
+<br /><br />print("Input Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))   
+<br />if pAud.get_device_info_by_host_api_device_index(0,i).get('maxOutputChannels')>0:    
+<br /><br />print("Output Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))    
 
 # User should install these three packages in terminal before start
 pip3 install sounddevice
