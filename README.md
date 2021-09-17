@@ -1,6 +1,7 @@
-# Real-time DEMO: realtime_AEC_v2_consider_TAPS.py
+# Real-time DEMO
+use realtime_AEC_v2_consider_TAPS.py
 ![plot](AEC_DEMO_Python_realtime.jpg)   
-
+![plot](AEC_DEMO_REALTIME_GUI_v1.jpg)    
 NOTE1:   
 if you want to change status smoothly (from AEC ON to OFF or OFF to ON), add the ON_OFF variable (1 or 0) in the adaptive update equation.     
 if( far_end_abs_max > thresh*abs(d[n]) ):   
@@ -22,7 +23,8 @@ Similarly,
 >>  farend = np.concatenate((_VARS['FarEndPrev4'][ 12 : : ], _VARS['FarEndPrev3'][:91:] ))    
 
 
-# Offline DEMO: MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
+# Offline DEMO: 
+use MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
 
 LMS filter ref:   
 https://github.com/ewan-xu/pyaec/blob/main/adaptive_filter/lms.py     
@@ -31,7 +33,7 @@ voice recorder ref:
 https://www.geeksforgeeks.org/create-a-voice-recorder-using-python/   
 
 
-# user should install these three packages in terminal before start
+# User should install these three packages in terminal before start
 pip3 install sounddevice
 pip3 install wavio
 pip3 install scipy
@@ -44,7 +46,7 @@ https://pypi.org/project/simpleaudio/#files
 Then install packages at your target PC with following instructions
 
 
-# install package for pyCharm (offline)
+# Install package for pyCharm (offline)
 open CMD     
 cd USER\PycharmProjects\XXXXXproject\venv\Scripts      
 activate   ## type activate at CMD     
