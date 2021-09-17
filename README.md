@@ -5,7 +5,7 @@ use realtime_AEC_v2_consider_TAPS.py
 NOTE1:   
 if you want to change status smoothly (from AEC ON to OFF or OFF to ON), add the ON_OFF variable (1 or 0) in the adaptive update equation.     
 if( far_end_abs_max > thresh*abs(d[n]) ):   
-  _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff']*2*mu *e_n * x_n    
+  _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff'] * 2 * mu *e_n * x_n    
 
 NOTE2:    
 The frame length = 1024    
