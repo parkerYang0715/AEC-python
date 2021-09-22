@@ -22,6 +22,30 @@ Similarly,
 &nbsp;&nbsp;  elif(int(values['order']) == 80):   
 &nbsp;&nbsp;&nbsp;&nbsp;  farend = np.concatenate((_VARS['FarEndPrev4'][ 12 : : ], _VARS['FarEndPrev3'][:91:] ))    
 
+NOTE3: Pyaudio stream setting  ( https://people.csail.mit.edu/hubert/pyaudio/docs/#pyaudio.Stream.__init__ )      
+Parameters:	  
+PA_manager – A reference to the managing PyAudio instance   
+rate – Sampling rate  
+channels – Number of channels   
+format – Sampling size and format. See PortAudio Sample Format.   
+input – Specifies whether this is an input stream. Defaults to False.  
+output – Specifies whether this is an output stream. Defaults to False.   
+input_device_index – Index of Input Device to use. Unspecified (or None) uses default device. Ignored if input is False.  
+output_device_index – Index of Output Device to use. Unspecified (or None) uses the default device. Ignored if output is False.    
+frames_per_buffer – Specifies the number of frames per buffer.   
+eg.   
+_VARS['recordStream'] = pAud.open(    
+                format=pyaudio.paInt16,  # prepare for record near end in real time    
+                channels=1,   rate=fs,   input=True,     
+                frames_per_buffer=CHUNK, stream_callback=recordCallback)    
+    
+_VARS['playStream'] = farpAud.open(
+                format=farpAud.get_format_from_width(_VARS['wf_far'].getsampwidth()),# prepare for far end playing    
+                channels=2,#_VARS['wf_far'].getnchannels(),    
+                # because I want to write AEC err output on CH2    
+                rate=fs,  #_VARS['wf_far'].getframerate(),   
+                output=True,   stream_callback=playFarend_Callback)    
+
 
 # Offline DEMO: 
 use MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
