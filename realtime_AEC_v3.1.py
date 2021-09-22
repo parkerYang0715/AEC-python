@@ -1,4 +1,3 @@
-# v3.1: accumulation plot for subplot(211) and subplot(212)
 import PySimpleGUI as sg
 import pyaudio  #record /play stream
 import numpy as np
@@ -36,6 +35,7 @@ _VARS = {'window': False,
             'Line_near': False,
             'Line_near2': False,
             'Line_err': False,
+            'pltRANGE': False,
             'h_LMS': False,
             'AEC_ONoff': False
             }
@@ -90,7 +90,7 @@ def drawPlot():
     # real time (slower)
     _VARS['Line_far'], = _VARS['ax'].plot(_VARS['xData_acc'], _VARS['FarEndData_acc'], 'k', label = 'far_end')  
     _VARS['Line_near'], = _VARS['ax'].plot(_VARS['xData_acc'], _VARS['NearEndData_acc'], 'r--', label = 'near_end')
-    plt.xlim(-2,52*SIZE_X+2)
+    plt.xlim(-2,_VARS['pltRANGE']*SIZE_X+2)
     
     plt.ylim(-SIZE_Y, SIZE_Y)
 
@@ -102,7 +102,7 @@ def drawPlot():
     _VARS['ax2'] = _VARS['pltFig'].add_subplot(212)
     _VARS['Line_near2'], = _VARS['ax2'].plot(_VARS['xData_acc'], _VARS['NearEndData_acc'], 'r--', label = 'near_end')
     _VARS['Line_err'], = _VARS['ax2'].plot(_VARS['xData_acc'], _VARS['errOut_acc'], 'g-.', label = 'err')
-    plt.xlim(-2,52*SIZE_X+2)
+    plt.xlim(-2,_VARS['pltRANGE']*SIZE_X+2)
     plt.ylim(-SIZE_Y, SIZE_Y)
     plt.yticks(np.arange(-32768, 32769, 16384))
 
@@ -118,11 +118,11 @@ def updatePlot(nearend, farend,err):
     # -------end subplot(211)-----------
 
     # ----------- subplot(212)-----------
-    if(_VARS['pltCNT']>53):
+    if(_VARS['pltCNT']>_VARS['pltRANGE']-1):
         _VARS['pltCNT']=0
-        _VARS['FarEndData_acc'] = np.zeros(54*CHUNK).astype(np.int16)  # reset
-        _VARS['NearEndData_acc'] = np.zeros(54*CHUNK).astype(np.int16)  # reset
-        _VARS['errOut_acc'] = np.zeros(54*CHUNK).astype(np.int16)  # reset
+        _VARS['FarEndData_acc'] = np.zeros( _VARS['pltRANGE']*CHUNK).astype(np.int16)  # reset
+        _VARS['NearEndData_acc'] = np.zeros( _VARS['pltRANGE']*CHUNK).astype(np.int16)  # reset
+        _VARS['errOut_acc'] = np.zeros( _VARS['pltRANGE']*CHUNK).astype(np.int16)  # reset
 
     _VARS['FarEndData_acc'][ _VARS['pltCNT']*CHUNK : (_VARS['pltCNT']+1)*CHUNK : ] = farend
     _VARS['NearEndData_acc'][ _VARS['pltCNT']*CHUNK : (_VARS['pltCNT']+1)*CHUNK : ] = nearend
@@ -155,7 +155,7 @@ for i in range (0,numdevices):
         print("Output Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))
 
 farpAud  = pyaudio.PyAudio()  #for far end playing
-_VARS['pltCNT'] = 0    # range from 0~40
+
 _VARS['FarEndPrev1'] = np.zeros(CHUNK).astype(np.int16)  # for offset
 _VARS['FarEndPrev2'] = np.zeros(CHUNK).astype(np.int16)  # for offset
 _VARS['FarEndPrev3'] = np.zeros(CHUNK).astype(np.int16)  # for offset
@@ -163,6 +163,8 @@ _VARS['FarEndPrev4'] = np.zeros(CHUNK).astype(np.int16)  # for offset
 _VARS['FarEndPrev5'] = np.zeros(CHUNK).astype(np.int16)  # for offset
 
 # INIT Pyplot:
+_VARS['pltRANGE']=54
+_VARS['pltCNT'] =0# _VARS['pltRANGE']-2   # range from 0~53
 plt.style.use( 'seaborn-white')     #'dark_background' 'ggplot' , 'seaborn-darkgrid'
 # 'seaborn-pastel', 'seaborn-poster', 'seaborn-talk', 'seaborn-ticks',
 # 'seaborn-white', 'seaborn-whitegrid', 'seaborn', 'Solarize_Light2'
@@ -172,10 +174,10 @@ _VARS['preFAR_PLT'] = np.zeros(CHUNK).astype(np.int16)   # INIT
 _VARS['NearEndData'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 _VARS['errOut'] = np.zeros(CHUNK).astype(np.int16)  # INIT
 _VARS['xData'] = np.linspace(0, CHUNK, num=CHUNK, dtype=int)
-_VARS['xData_acc'] = np.linspace(0, 54*CHUNK, num=54*CHUNK, dtype=int)
-_VARS['NearEndData_acc'] = np.zeros(54*CHUNK).astype(np.int16)  # INIT
-_VARS['FarEndData_acc'] = np.zeros(54*CHUNK).astype(np.int16)  # INIT
-_VARS['errOut_acc'] = np.zeros(54*CHUNK).astype(np.int16)  # INIT
+_VARS['xData_acc'] = np.linspace(0, _VARS['pltRANGE']*CHUNK, num=_VARS['pltRANGE']*CHUNK, dtype=int)
+_VARS['NearEndData_acc'] = np.zeros(_VARS['pltRANGE']*CHUNK).astype(np.int16)  # INIT
+_VARS['FarEndData_acc'] = np.zeros(_VARS['pltRANGE']*CHUNK).astype(np.int16)  # INIT
+_VARS['errOut_acc'] = np.zeros(_VARS['pltRANGE']*CHUNK).astype(np.int16)  # INIT
 drawPlot()   
   
 def lms(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC  # to do:  need to consider previous buffer
