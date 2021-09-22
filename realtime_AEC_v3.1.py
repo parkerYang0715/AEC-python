@@ -1,3 +1,4 @@
+# v3.1: accumulation plot for subplot(211) and subplot(212)
 import PySimpleGUI as sg
 import pyaudio  #record /play stream
 import numpy as np
