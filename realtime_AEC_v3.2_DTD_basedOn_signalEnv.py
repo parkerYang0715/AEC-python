@@ -63,7 +63,7 @@ layout = [  [sg.Canvas(key='figCanvas')],   # for matplotlib
             sg.Text('Choose wav files',size=(15, 1), font=AppFont),
             sg.Combo(['pno','sp02_p','sp01_16k','AECtest_sine2','sineWav360Hz','sineWav400Hz',
                       'flower_16k_cut_mono','dream_16k_cut_mono','TakeOn_Me_16k',
-                      'underPrressure_16k'], default_value='pno',size=(16, 1), font=AppFont, key='farendFile') ],
+                      'underPrressure_16k','Cobh_R2_M_40'], default_value='pno',size=(16, 1), font=AppFont, key='farendFile') ],
             [sg.Text('adaptive filter order',size=(18, 1), font=AppFont),
             sg.Combo(['100','128','160'], default_value='128',size=(16, 1), font=AppFont, key='order') ],
             [sg.Text('step size',size=(18, 1), font=AppFont),
@@ -181,7 +181,7 @@ _VARS['NearEndData_acc'] = np.zeros(_VARS['pltRANGE']*CHUNK).astype(np.int16)  #
 _VARS['FarEndData_acc'] = np.zeros(_VARS['pltRANGE']*CHUNK).astype(np.int16)  # INIT
 _VARS['errOut_acc'] = np.zeros(_VARS['pltRANGE']*CHUNK).astype(np.int16)  # INIT
 drawPlot()   
-  
+
 def lms_DTD_signalEnv(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC  # to do:  need to consider previous buffer
     L = min(len(x)-tap+1,len(d))  
     #print(L)
@@ -190,20 +190,22 @@ def lms_DTD_signalEnv(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC 
         err = np.zeros(L)   # L= frame_count
         for n in range(L):  # n = 0 : L-tap-1
             x_n = x[n:n+tap][::-1] # x_n = [ x[tap+n-1],x[tap+n-2],...,x[n]  ]
-            d_n = d[n]   # n = 0 : frame_count-1
+            #d_n = d[n]   # n = 0 : frame_count-1
             #y_n =  np.dot( _VARS['h_LMS'], x_n.T)  #x: far_end
             y_n = _VARS['AEC_ONoff'] * np.dot( _VARS['h_LMS'], x_n.T)  #x: far_end
-            e_n = d_n - y_n  #d: near_end
+            e_n = d[n]- y_n  #d: near_end
 
             _VARS['env_d'] = 0.99*_VARS['env_d'] + 0.01 * abs(d[n])
             _VARS['env_x'] = 0.99*_VARS['env_x'] + 0.01 * abs(x[n])
             
             #far_end_abs_max = max(map(abs, x_n[0:32]  ))
             #if( far_end_abs_max > thresh*abs(d[n]) ):
-            if _VARS['env_d']  <= thresh * ( _VARS['env_x'] + 0.01 ):
-                _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff']*2*mu *e_n * x_n
+            if(_VARS['env_x']>0.01):
+                if _VARS['env_d']  <= thresh * ( _VARS['env_x'] + 0.01 ):
+                    _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff']*2*mu *e_n * x_n
             err[n] = e_n   
     return err
+
 
 def lms(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC  # to do:  need to consider previous buffer
     L = min(len(x)-tap+1,len(d))  
@@ -262,19 +264,19 @@ def playFarend_Callback(in_data, frame_count, time_info, status):
     
     #take previous far end samples as input
     if(int(values['order']) == 128):
-        farend = np.concatenate((_VARS['FarEndPrev5'][ 968 : : ], _VARS['FarEndPrev4'] )) 
-        farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:71:]) )
+        farend = np.concatenate((_VARS['FarEndPrev5'][ 978 : : ], _VARS['FarEndPrev4'] )) 
+        farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:81:]) )
         _VARS['preFAR_PLT'] = farend[127::]
     elif(int(values['order']) == 100):
-        farend = np.concatenate((_VARS['FarEndPrev5'][ 996 : : ], _VARS['FarEndPrev4'] )) 
-        farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:71:]) )
+        farend = np.concatenate((_VARS['FarEndPrev5'][ 1006 : : ], _VARS['FarEndPrev4'] )) 
+        farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:81:]) )
         _VARS['preFAR_PLT'] = farend[99::]
     #elif(int(values['order']) == 80):
     #    farend = np.concatenate((_VARS['FarEndPrev4'][ 12 : : ], _VARS['FarEndPrev3'][:91:] ))
     #    _VARS['preFAR_PLT'] = farend[79::]
     elif(int(values['order']) == 160):
-        farend = np.concatenate((_VARS['FarEndPrev5'][ 936 : : ], _VARS['FarEndPrev4'] )) 
-        farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:71:]) )
+        farend = np.concatenate((_VARS['FarEndPrev5'][ 946 : : ], _VARS['FarEndPrev4'] )) 
+        farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:81:]) )
         _VARS['preFAR_PLT'] = farend[159::]
     #if(int(values['order']) == 64):
     #else:
@@ -286,7 +288,7 @@ def playFarend_Callback(in_data, frame_count, time_info, status):
     #print(str( int(values['order']) +1023   ))
     # Acoustic echo cancellation by LMS adaptive filter
     #err = lms(farend/32767, _VARS['NearEndData']/32767, int(values['order']), 0.004,0.5,1)
-    err = lms_DTD_signalEnv(farend/32767, _VARS['NearEndData']/32767, int(values['order']), 0.004,0.9,1)
+    err = lms_DTD_signalEnv(farend/32767, _VARS['NearEndData']/32767, int(values['order']), 0.004,1.25,1)
     #err=err*1.5 #enhance the err output (make it obvious to observe)
     _VARS['errOut'] =np.int16(err*32767)  #_VARS['NearEndData'] #  #np.zeros( int(0.5*len(data)) ).astype(np.int16)
 
