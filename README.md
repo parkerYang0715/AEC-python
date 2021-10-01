@@ -54,6 +54,9 @@ use MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual
 LMS filter ref:   
 https://github.com/ewan-xu/pyaec/blob/main/adaptive_filter/lms.py     
 
+Other adaptive filter:    
+https://github.com/ewan-xu/pyaec      
+
 voice recorder ref:       
 https://www.geeksforgeeks.org/create-a-voice-recorder-using-python/   
 
