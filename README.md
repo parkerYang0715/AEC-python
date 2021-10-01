@@ -55,7 +55,8 @@ LMS filter ref:
 https://github.com/ewan-xu/pyaec/blob/main/adaptive_filter/lms.py     
 
 Other adaptive filter:    
-https://github.com/ewan-xu/pyaec      
+https://github.com/ewan-xu/pyaec    
+https://blog.csdn.net/myangel13141/article/details/108203186     
 
 voice recorder ref:       
 https://www.geeksforgeeks.org/create-a-voice-recorder-using-python/   
