@@ -17,8 +17,7 @@ _VARS = {'window': False,
             'preFAR_PLT': np.array([]),
             'FarEndPrev1': np.array([]),  # for far end offset
             #'FarEndPrev2': np.array([]),  # for far end offset    #'FarEndPrev3': np.array([]),
-            #'FarEndPrev4': np.array([]),  # for far end offset
-            #'FarEndPrev5': np.array([]),  # for far end offset
+            #'FarEndPrev4': np.array([]),  # for far end offset    #'FarEndPrev5': np.array([]),  # for far end offset
             #'farend_all': np.array([]), # for debug
             'nearend_all': np.array([]),  # for debug
             'errOut': np.array([]),  #AEC output (plot)
@@ -69,18 +68,19 @@ layout = [  [sg.Canvas(key='figCanvas')],   # for matplotlib
             sg.Text('AEC ON:1 OFF:0',size=(13, 1), font=AppFont),
             sg.Combo(['1','0'], default_value='1',size=(8, 1), font=AppFont, key='ON_OFF'),
             sg.Text('Choose wav files',size=(15, 1), font=AppFont),
-            sg.Combo(['bumbleBEE_16k_short','bumbleBEE_16k_2s',
-                      'bumbleBEE_16k'], default_value='bumbleBEE_16k_2s',size=(16, 1), font=AppFont, key='farendFile') ],
+            sg.Combo(['bumbleBEE_16k_short','bumbleBEE_16k_2s','500Flower_16k','SP03',
+                      'SP02','SP01','UnderPressure_16k','TakeOn_Me_16k','bumbleBEE_16k'],
+                     default_value='bumbleBEE_16k_2s',size=(18, 1), font=AppFont, key='farendFile') ],
             [sg.Text('adaptive filter order',size=(18, 1), font=AppFont),
-            sg.Combo(['100','128','160'], default_value='128',size=(15, 1), font=AppFont, key='order') ,
-            sg.Text('step size',size=(13, 1), font=AppFont),
-            sg.Combo(['0.004','0.008','0.016'], default_value='0.008',size=(14, 1), font=AppFont, key='mu') ],
+            sg.Combo(['100','128','160'], default_value='128',size=(12, 1), font=AppFont, key='order') ,
+            sg.Text('step size',size=(10, 1), font=AppFont),
+            sg.Combo(['0.004','0.008','0.016'], default_value='0.008',size=(12, 1), font=AppFont, key='mu') ],
             [sg.Text('farend play Device',size=(15, 1), font=AppFont),
-            sg.Combo(['2','3','4','5','6','7','8','9','10','11'], default_value='5',size=(4, 1), font=AppFont, key='farOutID') ,
+            sg.Combo(['2','3','4','5','6','7','8','9','10','11'], default_value='4',size=(4, 1), font=AppFont, key='farOutID') ,
             sg.Text('output Device 2',size=(12, 1), font=AppFont),
             sg.Combo(['2','3','4','5','6','7','8','9','10','11'], default_value='6',size=(4, 1), font=AppFont, key='outID2'),
             sg.Text('Mic.',size=(7, 1), font=AppFont),
-            sg.Combo(['1','2','3','4','5','6','7'], default_value='3',size=(4, 1), font=AppFont, key='inID')]
+            sg.Combo(['1','2','3','4','5','6','7'], default_value='2',size=(4, 1), font=AppFont, key='inID')]
             ]
 
 _VARS['window'] = sg.Window('System Elite AEC real time DEMO (headset output)',
@@ -147,11 +147,9 @@ def updatePlot(nearend, farend,err):
 
     _VARS['pltCNT']=_VARS['pltCNT']+1
 
-    
     _VARS['pltFig'].canvas.draw()
     _VARS['pltFig'].canvas.flush_events()
-    
-    
+
 # \\  -------- PYPLOT -------- //
 
 # INIT
@@ -175,7 +173,7 @@ _VARS['shiftSample'] =0
 _VARS['shift128'] = 1232
 _VARS['shift100'] = 1260
 _VARS['shift160'] = 1200
-_VARS['shiftEND'] = 2384
+_VARS['shiftEND'] = 2383
 _VARS['FarEndPrev1'] = np.zeros(5*CHUNK).astype(np.int16)  # for offset
 #_VARS['FarEndPrev2'] = np.zeros(CHUNK).astype(np.int16)  # for offset
 #_VARS['FarEndPrev3'] = np.zeros(CHUNK).astype(np.int16)  # for offset
@@ -265,13 +263,13 @@ def recordCallback(in_data, frame_count, time_info, status):
                 print(_VARS['delaySample'] )
                 _VARS['shiftSample'] = 3760 - _VARS['delaySample']
                 _VARS['shift128'] = 1232+_VARS['shiftSample']
-                print(_VARS['shift128'])
                 _VARS['shift100'] = 1260+_VARS['shiftSample']
                 _VARS['shift160'] = 1200+_VARS['shiftSample']
-                _VARS['shiftEND'] = 2384+_VARS['shiftSample']
+                _VARS['shiftEND'] = 2383+_VARS['shiftSample']
                 break
 
     _VARS['frameCNT'] = _VARS['frameCNT']+1
+    #print(_VARS['frameCNT'] )
     return (in_data, pyaudio.paContinue)
 
 def playFarend_Callback(in_data, frame_count, time_info, status):
@@ -282,6 +280,8 @@ def playFarend_Callback(in_data, frame_count, time_info, status):
     if(int(values['order']) == 128):
         farend = _VARS['FarEndPrev1'][ _VARS['shift128'] :_VARS['shiftEND']]
         _VARS['preFAR_PLT'] = farend[127::]
+        #print(len(farend))
+        #print(len(_VARS['preFAR_PLT']))
     elif(int(values['order']) == 100):
         farend = _VARS['FarEndPrev1'][ _VARS['shift100']:_VARS['shiftEND']]
         _VARS['preFAR_PLT'] = farend[99::]
@@ -351,7 +351,7 @@ def record_and_play():
     _VARS['shift128'] = 1232
     _VARS['shift100'] = 1260
     _VARS['shift160'] = 1200
-    _VARS['shiftEND'] = 2384
+    _VARS['shiftEND'] = 2383
     # ---------Envelope Initialization---------
     _VARS['env_d']=0.00001
     _VARS['env_x']=0.00001
@@ -417,11 +417,7 @@ while True:
         #_VARS['window']['-PROG-'].update(np.amax(_VARS['NearEndData']))  # show near end volumne
         #updatePlot(_VARS['NearEndData'],_VARS['FarEndData'],_VARS['errOut'])     # for fast plot
         updatePlot(_VARS['NearEndData'],_VARS['preFAR_PLT'],_VARS['errOut'])     # for accumulation plot
-    elif _VARS['FarEndData'].size <1000:
-        _VARS['playStream'].stop_stream()
-        _VARS['playStream'].close()
-        _VARS['errOutStream'].stop_stream()
-        _VARS['errOutStream'].close()
+
 
 _VARS['window'].close()
 
