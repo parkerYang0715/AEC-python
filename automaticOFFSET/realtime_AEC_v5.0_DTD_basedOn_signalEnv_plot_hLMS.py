@@ -44,7 +44,8 @@ _VARS = {'window': False,
             'shift100': False,
             'shift160': False,
             'shiftEND': False,
-            'frameCNT': False
+            'frameCNT': False,
+            'playFrameCNT': False
             }
 
 # pysimpleGUI INIT:
@@ -162,6 +163,7 @@ farpAud  = pyaudio.PyAudio()  #for far end playing
 
 _VARS['delaySample'] = 0
 _VARS['frameCNT'] = 0
+_VARS['playFrameCNT'] = 0
 _VARS['shiftSample'] =0
 _VARS['shift128'] = 1232
 _VARS['shift100'] = 1260
@@ -242,7 +244,7 @@ def stop():
 
     #reset global var
     _VARS['frameCNT'] = 0
-    
+    _VARS['playFrameCNT'] = 0
     _VARS['h_LMS'] = np.array([])
     _VARS['NearEndData']= np.array([]) 
     _VARS['FarEndData']=np.array([]) 
@@ -269,7 +271,7 @@ def recordCallback(in_data, frame_count, time_info, status):
                 break
 
     _VARS['frameCNT'] = _VARS['frameCNT']+1
-    #print(_VARS['frameCNT'] )
+    print(_VARS['frameCNT'] )
     return (in_data, pyaudio.paContinue)
 
 def playFarend_Callback(in_data, frame_count, time_info, status):
@@ -322,7 +324,7 @@ def playFarend_Callback(in_data, frame_count, time_info, status):
         #data[1:1+len(_VARS['errOut']):2]=_VARS['errOut']
         data = np.chararray.tobytes(data.astype(np.int16))
 
-
+    _VARS['playFrameCNT'] = _VARS['playFrameCNT']+1
     return (data, pyaudio.paContinue)
 
 def record_and_play():
@@ -391,7 +393,11 @@ while True:
         #_VARS['window']['-PROG-'].update(np.amax(_VARS['NearEndData']))  # show near end volumne
         #updatePlot(_VARS['NearEndData'],_VARS['FarEndData'],_VARS['errOut'])     # for fast plot
         updatePlot(_VARS['NearEndData'],_VARS['preFAR_PLT'],_VARS['errOut'])     # for accumulation plot
+    if (_VARS['frameCNT'] > (_VARS['playFrameCNT']+5) ):
+        _VARS['recordStream'].stop_stream()
+        _VARS['recordStream'].close()
 
+        
 _VARS['window'].close()
 
 
