@@ -70,10 +70,12 @@ layout = [  [sg.Canvas(key='figCanvas')],   # for matplotlib
             sg.Combo(['bumbleBEE_16k_short','bumbleBEE_16k_2s','500Flower_16k','SP03',
                       'SP02','SP01','UnderPressure_16k','TakeOn_Me_16k','bumbleBEE_16k'],
                      default_value='bumbleBEE_16k_2s',size=(18, 1), font=AppFont, key='farendFile') ],
-            [sg.Text('adaptive filter order',size=(18, 1), font=AppFont),
-            sg.Combo(['100','128','160'], default_value='128',size=(12, 1), font=AppFont, key='order') ],
-            [sg.Text('step size',size=(10, 1), font=AppFont),
-            sg.Combo(['0.004','0.008','0.016'], default_value='0.008',size=(12, 1), font=AppFont, key='mu') ]
+            [sg.Text('Adaptive filter order',size=(18, 1), font=AppFont),
+            sg.Combo(['100','128','160'], default_value='128',size=(7, 1), font=AppFont, key='order') ,
+            sg.Text('Step size',size=(7, 1), font=AppFont),
+            sg.Combo(['0.004','0.008','0.016'], default_value='0.008',size=(7, 1), font=AppFont, key='mu'),
+            sg.Text('Loop',size=(7, 1), font=AppFont),
+            sg.Combo(['1','2','3','4'], default_value='1',size=(7, 1), font=AppFont, key='AEC_Loop')]
             ]
 
 _VARS['window'] = sg.Window('System Elite AEC real time DEMO',
@@ -280,8 +282,8 @@ def playFarend_Callback(in_data, frame_count, time_info, status):
         _VARS['preFAR_PLT'] = farend[159::]
 
     # Acoustic echo cancellation by LMS adaptive filter with envelope-based DTD
-    #err = lms(farend/32767, _VARS['NearEndData']/32767, int(values['order']), float(values['mu']),0.5,1)
-    err = NLMS_DTD_signalEnv(farend/32767, _VARS['NearEndData']/32767, int(values['order']), float(values['mu']) ,1.25,1)
+    #err = lms(farend/32767, _VARS['NearEndData']/32767, int(values['order']), float(values['mu']),0.5,int( values['AEC_Loop'] )  )
+    err = NLMS_DTD_signalEnv(farend/32767, _VARS['NearEndData']/32767, int(values['order']), float(values['mu']) ,1.25,int( values['AEC_Loop'] )  )
     #err=err*1.5 #enhance the err output (make it obvious to observe)
     _VARS['errOut'] =np.int16(err*32767)  #_VARS['NearEndData'] #  #np.zeros( int(0.5*len(data)) ).astype(np.int16)
 
