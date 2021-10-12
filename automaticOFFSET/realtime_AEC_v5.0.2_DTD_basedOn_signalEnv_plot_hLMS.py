@@ -90,7 +90,7 @@ def draw_figure(canvas, figure):
     return figure_canvas_agg
 
 def drawPlot():
-    _VARS['pltFig'] = plt.figure( figsize=(10.3, 5.2))
+    _VARS['pltFig'] = plt.figure( figsize=(10.3, 4.8))
     # real time (faster)
     _VARS['ax'] = _VARS['pltFig'].add_subplot(211)
     #_VARS['Line_far'], = _VARS['ax'].plot(_VARS['xData'], _VARS['FarEndData'], 'k', label = 'far_end')  
@@ -263,7 +263,7 @@ def recordCallback(in_data, frame_count, time_info, status):
     # CNT=0:  nearend_all=0~1023, CNT=3:  nearend_all=0~4095,  CNT=4:  nearend_all=0~5119
     if(_VARS['frameCNT']==4):
         for n in range(3600,4500):
-            if( abs(_VARS['nearend_all'][n] ) > 1300 and abs(_VARS['nearend_all'][n] )>abs(_VARS['nearend_all'][n+1] )  ):
+            if( abs(_VARS['nearend_all'][n] ) > 1400 and abs(_VARS['nearend_all'][n] )>abs(_VARS['nearend_all'][n+1] )  ):
                 _VARS['delaySample'] = n-42
                 print(_VARS['delaySample'] )
                 _VARS['shiftSample'] = 3760 - _VARS['delaySample']

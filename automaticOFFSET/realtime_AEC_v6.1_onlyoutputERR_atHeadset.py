@@ -101,7 +101,7 @@ def draw_figure(canvas, figure):
     return figure_canvas_agg
 
 def drawPlot():
-    _VARS['pltFig'] = plt.figure( figsize=(10.3, 5.2))
+    _VARS['pltFig'] = plt.figure( figsize=(10.3, 4.6))
     # real time (faster)
     _VARS['ax'] = _VARS['pltFig'].add_subplot(211)
     #_VARS['Line_far'], = _VARS['ax'].plot(_VARS['xData'], _VARS['FarEndData'], 'k', label = 'far_end')  
@@ -209,7 +209,7 @@ def lms_DTD_signalEnv(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC
             #far_end_abs_max = max(map(abs, x_n[0:32]  ))
             #if( far_end_abs_max > thresh*abs(d[n]) ):
             if(_VARS['env_x']>0.01):
-                if _VARS['env_d']  <= thresh * ( _VARS['env_x'] + 0.01 ):
+                if _VARS['env_d']  <= thresh * ( _VARS['env_x'] + 0.02 ):
                     _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff']*2*mu *e_n * x_n
             err[n] = e_n   
     return err
@@ -270,16 +270,18 @@ def recordCallback(in_data, frame_count, time_info, status):
 
     # CNT=0:  nearend_all=0~1023, CNT=3:  nearend_all=0~4095,  CNT=4:  nearend_all=0~5119
     if(_VARS['frameCNT']==4):
-        for n in range(3600,4500):
-            if( abs(_VARS['nearend_all'][n] ) > 1300 and abs(_VARS['nearend_all'][n] )>abs(_VARS['nearend_all'][n+1] )  ):
-                _VARS['delaySample'] = n-42
-                print(_VARS['delaySample'] )
-                _VARS['shiftSample'] = 3760 - _VARS['delaySample']
-                _VARS['shift128'] = 1232+_VARS['shiftSample']
-                _VARS['shift100'] = 1260+_VARS['shiftSample']
-                _VARS['shift160'] = 1200+_VARS['shiftSample']
-                _VARS['shiftEND'] = 2383+_VARS['shiftSample']
-                break
+        for n in range(3550,4600):
+            if( abs(_VARS['nearend_all'][n] )+abs(_VARS['nearend_all'][n+20])+abs(_VARS['nearend_all'][n+40]) > 4000):
+                if( abs(_VARS['nearend_all'][n] ) > abs(_VARS['nearend_all'][n+1] ) and abs(_VARS['nearend_all'][n] )>1000):  
+            #if( abs(_VARS['nearend_all'][n] ) > 1400 and abs(_VARS['nearend_all'][n] )>abs(_VARS['nearend_all'][n+1] )  ):
+                    _VARS['delaySample'] = n-42
+                    print(_VARS['delaySample'] )
+                    _VARS['shiftSample'] = 3760 - _VARS['delaySample']
+                    _VARS['shift128'] = 1232+_VARS['shiftSample']
+                    _VARS['shift100'] = 1260+_VARS['shiftSample']
+                    _VARS['shift160'] = 1200+_VARS['shiftSample']
+                    _VARS['shiftEND'] = 2383+_VARS['shiftSample']
+                    break
 
     _VARS['frameCNT'] = _VARS['frameCNT']+1
     #print(_VARS['frameCNT'] )
@@ -421,7 +423,7 @@ while True:
         _VARS['AEC_ONoff'] = int(values['ON_OFF'])  # 1: ON ,   0: OFF
         updatePlot(_VARS['NearEndData'],_VARS['preFAR_PLT'],_VARS['errOut'])     # for accumulation plot
         
-    if (_VARS['frameCNT'] > ( _VARS['offline_CNT'] + 2) ):
+    if (_VARS['frameCNT'] > ( _VARS['offline_CNT'] + 1) ):
         _VARS['recordStream'].stop_stream()
         _VARS['recordStream'].close()
         _VARS['errOutStream'].stop_stream()
