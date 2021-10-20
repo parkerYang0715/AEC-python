@@ -26,17 +26,16 @@ _VARS = {'window': False,
          'near_debug': np.array([]), # for debug
          'testFAR': False,
          'testNEAR': False,
-         'nearend_all': np.array([]),  # for debug
          'errOut': np.array([]),  #AEC output
-         'errOut_acc': np.array([]),  #AEC output (plot) for subplot(212)
-         'pltCNT': False,  #count for subplot(212)
+         'errOut_acc': np.array([]),  #AEC output (plot) 
+         'pltCNT': False,  
          'wf_far': False,   #far end wav file object
          'fig_agg': False,
          'pltFig': False,
          'ax': False,
          'ax2': False,
          'xData': False,
-         'xData_acc': False,  #for subplot(212)
+         'xData_acc': False,  
          'Line_h_lms': False,
          'h_lmsPLT': False,
          'Line_far': False,
@@ -80,12 +79,17 @@ layout = [  [sg.Canvas(key='figCanvas')],   # for matplotlib
             [sg.Button('Start', font=AppFont),
             sg.Button('Stop', font=AppFont, disabled=True),
             sg.Button('Exit', font=AppFont),
-            sg.Text('AEC ON:1 OFF:0',size=(13, 1), font=AppFont),
-            sg.Combo(['1','0'], default_value='1',size=(8, 1), font=AppFont, key='ON_OFF'),
+            #sg.Text('AEC ON:1 OFF:0',size=(13, 1), font=AppFont),
+            #sg.Combo(['1','0'], default_value='1',size=(8, 1), font=AppFont, key='ON_OFF'),
             sg.Text('Choose wav files',size=(15, 1), font=AppFont),
             sg.Combo(['bumbleBEE_8k_short','SP03_8k','SP02_8k',
             'SP01_8k','bumbleBEE_8k','TakeOn_Me_8k'], default_value='SP01_8k',
-            size=(18, 1), font=AppFont, key='farendFile') ],
+            size=(18, 1), font=AppFont, key='farendFile') ,
+            
+            sg.Text('Choose output',size=(15, 1), font=AppFont),
+            sg.Combo(['near_end','err_out'], default_value='near_end',
+            size=(18, 1), font=AppFont, key='outChoice') ],
+            
             [sg.Text('Adaptive filter order',size=(18, 1), font=AppFont),
             sg.Combo(['100','128','160'], default_value='128',size=(7, 1), font=AppFont, key='order') ,
             sg.Text('Step size',size=(7, 1), font=AppFont),
@@ -101,8 +105,8 @@ layout = [  [sg.Canvas(key='figCanvas')],   # for matplotlib
             ]
 
 _VARS['window'] = sg.Window('System Elite AEC(8k) real time DEMO (headset output)',
-            layout, finalize=True,
-            location=(400, 120), icon='SE.ico' )
+                            layout, finalize=True,
+                            location=(400, 120), icon='SE.ico' )
 
 # \\  -------- PYPLOT -------- //  # for matplotlib
 def draw_figure(canvas, figure):
@@ -152,7 +156,6 @@ def updatePlot(nearend, farend,err):
     _VARS['pltFig'].canvas.draw()
     _VARS['pltFig'].canvas.flush_events()
 
-
 # INIT
 rec_pAud = pyaudio.PyAudio()  # combine near-end recording and far-end playing
 rec_pAud.get_default_output_device_info()
@@ -168,7 +171,6 @@ for i in range (0,numdevices):
 #farpAud  = pyaudio.PyAudio()  
 errpAud = pyaudio.PyAudio()  #for err output playing
 
-_VARS['delaySample'] = 0
 
 # INIT Pyplot:
 _VARS['pltRANGE']=50
@@ -193,17 +195,16 @@ def lms_DTD_signalEnv(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC
         err = np.zeros(L)   # L= frame_count
         for n in range(L):  # n = 0 : L-tap-1
             x_n = x[n:n+tap][::-1] # x_n = [ x[tap+n-1],x[tap+n-2],...,x[n]  ]
-            y_n = int(values['ON_OFF']) * np.dot( _VARS['h_LMS'], x_n.T)  #x: far_end
+            y_n =  np.dot( _VARS['h_LMS'], x_n.T)  #x: far_end
             err[n] = d[n]- y_n  #d: near_end
 
             _VARS['env_d'] = 0.99*_VARS['env_d'] + 0.01 * abs(d[n])
             _VARS['env_x'] = 0.99*_VARS['env_x'] + 0.01 * abs(x[n])
             _VARS['env_e'] = 0.99*_VARS['env_e'] + 0.01 * abs(err[n])            
-            #far_end_abs_max = max(map(abs, x_n[0:32]  ))
-            #if( far_end_abs_max > thresh*abs(d[n]) ):
+
             if(_VARS['env_x']>0.012):
                 if _VARS['env_d']  <= thresh * ( _VARS['env_x'] + 0.012 ):
-                    _VARS['h_LMS'] = _VARS['h_LMS'] + int(values['ON_OFF']) *2*mu *err[n] * x_n
+                    _VARS['h_LMS'] = _VARS['h_LMS'] + 2*mu *err[n] * x_n
 
             if(_VARS['env_e']> 0.012 or  _VARS['state0_CNT']  < _VARS['state0_CNT_LIM'] ): #echo noise gate
                 _VARS['GATE_state']= 0
@@ -216,7 +217,7 @@ def lms_DTD_signalEnv(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC
             if (_VARS['GATE_state']==0) :  # state = 0  output=e
                 if( _VARS['prev_GATE_state'] ==1):  
                     _VARS['state0_CNT']  = 0
-                #err[n] = err[n]
+                #err[n] = e_n
                 _VARS['state0_CNT']  = _VARS['state0_CNT'] + 1
             
             else:            # state = 1  output=e/16
@@ -238,12 +239,12 @@ def lms_Geigel(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC
         for n in range(L):  # n = 0 : L-tap-1
             x_n = x[n:n+tap][::-1] # x_n = [ x[tap+n-1],x[tap+n-2],...,x[n]  ]
             d_n = d[n]   # n = 0 : frame_count-1
-            y_n = int(values['ON_OFF']) * np.dot( _VARS['h_LMS'], x_n.T)  #x: far_end
+            y_n = np.dot( _VARS['h_LMS'], x_n.T)  #x: far_end
             e_n = d_n - y_n  #d: near_end
             
             far_end_abs_max = max(map(abs, x_n[0:32]  ))
             if( far_end_abs_max > thresh*abs(d[n]) ):
-                _VARS['h_LMS'] = _VARS['h_LMS'] + int(values['ON_OFF'])*2*mu *e_n * x_n
+                _VARS['h_LMS'] = _VARS['h_LMS'] + 2*mu *e_n * x_n
             err[n] = e_n   
     return err
 
@@ -260,7 +261,7 @@ def resetGlobalVar():
     _VARS['errOut']=np.zeros(CHUNK).astype(np.int16) 
     _VARS['FarEndPrev1'] = np.zeros(3*CHUNK).astype(np.int16)  # for offset
     _VARS['h_LMS'] = np.zeros( int(values['order']) )
-    _VARS['nearend_all'] = np.array([]).astype(np.int16)  # for debug
+
 
 # GUI functions: 
 def stop():
@@ -289,8 +290,8 @@ def recordCallback(in_data, frame_count, time_info, status):
 
 # Method 2: zero-cross
     if(_VARS['frameCNT']==3):
-        for n in range(2280,2960,1):
-            if ( abs(_VARS['near_debug'][n+1]) >500 ):
+        for n in range(2280,2990,1):
+            if ( abs(_VARS['near_debug'][n+1]) > 400 ):
                 zc1 = np.nonzero(np.diff(_VARS['near_debug'][n+5:n+155] > 0))[0]
                 zc1=zc1.size
                 zc2 = np.nonzero(np.diff(_VARS['near_debug'][n+165:n+315] > 0))[0]
@@ -298,14 +299,14 @@ def recordCallback(in_data, frame_count, time_info, status):
                 if (zc1<0.5*zc2):
                     _VARS['delaySample'] = n-42
                     print(_VARS['delaySample'] )
-                    _VARS['shiftSample'] = 2372 - _VARS['delaySample']
+                    _VARS['shiftSample'] = 2353 - _VARS['delaySample']
                     _VARS['shift128'] = 644+_VARS['shiftSample']
                     _VARS['shift100'] = 672+_VARS['shiftSample']
                     _VARS['shift160'] = 612+_VARS['shiftSample']
                     _VARS['shiftEND'] = 1795+_VARS['shiftSample']
                     break
     
-    if _VARS['frameCNT']<12:
+    if _VARS['frameCNT']<10:
         _VARS['far_debug'] = np.concatenate(( _VARS['far_debug'] , _VARS['FarEndData'] ) )    # for debug   
         _VARS['near_debug'] = np.concatenate(( _VARS['near_debug'] , _VARS['NearEndData'] ) ) # for debug   
         
@@ -324,11 +325,12 @@ def recordCallback(in_data, frame_count, time_info, status):
     if _VARS['frameCNT'] == 3:
         _VARS['testFAR'] = _VARS['preFAR_PLT']
         _VARS['testNEAR'] = _VARS['NearEndData']
+        _VARS['h_LMS'] = np.zeros( int(values['order']) )
 
     # Acoustic echo cancellation by LMS adaptive filter with envelope-based DTD
-
+    #err=lms_Geigel( farend/32767 , _VARS['NearEndData']/32767, int(values['order']), float(values['mu']),0.5,int( values['AEC_Loop'] ))
     err = lms_DTD_signalEnv(farend/32767, _VARS['NearEndData']/32767, int(values['order']), float(values['mu']) ,1.25, int( values['AEC_Loop'] ) )
-    _VARS['errOut'] =np.int16(err*32767) 
+    _VARS['errOut'] = np.int16(err*32767) 
 
     try:
         # len according to far end wav file
@@ -348,9 +350,12 @@ def play_Err_NearEnd_Callback(in_data, frame_count, time_info, status):
     try:
         # len according to far end wav file
         data = np.zeros(2*len(_VARS['NearEndData'])).astype(np.int16)
-        #data[::2]=_VARS['NearEndData']
-        data[::2]=_VARS['errOut']
-        data[1::2]=_VARS['errOut']
+        if values['outChoice'] == 'near_end':
+            data[::2]=_VARS['NearEndData']
+            data[1::2]=_VARS['NearEndData']
+        if values['outChoice'] == 'err_out':
+            data[::2]=_VARS['errOut']
+            data[1::2]=_VARS['errOut']
         data = np.chararray.tobytes(data.astype(np.int16))
     except:
         data = np.zeros(2*len(_VARS['NearEndData'])).astype(np.int16)
@@ -393,7 +398,7 @@ def record_and_play():
     # ---------Noise Gate Initialization/Reset-------
     _VARS['GATE_state'] = 0
     _VARS['prev_GATE_state'] = 0
-    _VARS['state0_CNT_LIM'] = int(fs/8)+1
+    _VARS['state0_CNT_LIM'] = int(fs/4)+1
     _VARS['state0_CNT'] = _VARS['state0_CNT_LIM']
     _VARS['state1_CNT_LIM'] = int(fs/16)+1
     _VARS['state1_CNT'] = _VARS['state1_CNT_LIM']
@@ -409,16 +414,6 @@ def record_and_play():
                 output_device_index =int(values['farOutID']),
                 frames_per_buffer=CHUNK,
                 stream_callback=recordCallback)
-    
-    
-    #_VARS['playStream'] = farpAud.open(
-    #            format=farpAud.get_format_from_width(_VARS['wf_far'].getsampwidth()),# prepare for far end playing
-    #            channels=2,
-    #            # because I want to write AEC err output on CH2
-    #            rate=fs,  
-    #            output=True,
-    #            output_device_index =int(values['farOutID']),
-    #            stream_callback=playFarend_Callback)
 
     _VARS['errOutStream'] = errpAud.open(
                 format=pyaudio.paInt16,# prepare for err out playing
@@ -429,7 +424,6 @@ def record_and_play():
                 stream_callback=play_Err_NearEnd_Callback)
     
     _VARS['recordStream'].start_stream()
-    #_VARS['playStream'].start_stream()
     _VARS['errOutStream'].start_stream()
 
 
@@ -447,7 +441,6 @@ while True:
     if event == 'Stop':
         stop()
 
-    #elif _VARS['NearEndData'].size != 0:
     elif _VARS['FarEndData'].size >1020 :
         updatePlot(_VARS['NearEndData'],_VARS['preFAR_PLT'],_VARS['errOut'])     # for accumulation plot
 
@@ -462,24 +455,6 @@ while True:
         _VARS['h_LMS'] = np.zeros( int(values['order']) )
         print('Reset adaptive filter coefficients!!!')
 _VARS['window'].close()
-
-
-# NOTE: if you want to store the stream data (either play or record)
-# create a global var:  eg. _VARS['nearend_all'] = []
-# while stream:
-#       _VARS['NearEndData'] = np.frombuffer(in_data, dtype=np.int16)
-#       _VARS['nearend_all'].append(_VARS['NearEndData'])
-# Then we get all near-end data during the stream
-#find offset in shell
-
-#from scipy.io import wavfile
-#SR, far = wavfile.read( 'SP01_8k.wav ')
-
-#plt.plot(far[0:6500], color='black', linewidth = 0.7,label = "far_end")
-#plt.plot(_VARS['nearend_all'][0:6500], color='red', linestyle='dashed',  linewidth = 0.7,label = "near_end")
-#plt.legend(loc='upper left')
-#plt.show()
-
 
 #plt.plot(_VARS['far_debug'])
 #plt.plot(_VARS['near_debug'])
