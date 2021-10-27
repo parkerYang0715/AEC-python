@@ -213,17 +213,17 @@ def lms_DTD_signalEnv(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC
         for n in range(L):  # n = 0 : L-tap-1
             x_n = x[n:n+tap][::-1] # x_n = [ x[tap+n-1],x[tap+n-2],...,x[n]  ]
             y_n = _VARS['AEC_ONoff'] * np.dot( _VARS['h_LMS'], x_n.T)  #x: far_end
-            err[n] = d[n]- y_n  #d: near_end
+            e_n = d[n]- y_n  #d: near_end
 
             _VARS['env_d'] = 0.99*_VARS['env_d'] + 0.01 * abs(d[n])
-            _VARS['env_x'] = 0.99*_VARS['env_x'] + 0.01 * abs(x[n])
+            _VARS['env_x'] = 0.99*_VARS['env_x'] + 0.01 * abs(x_n[0])
             _VARS['env_e'] = 0.99*_VARS['env_e'] + 0.01 * abs(err[n])            
             #far_end_abs_max = max(map(abs, x_n[0:32]  ))
             #if( far_end_abs_max > thresh*abs(d[n]) ):
             if(_VARS['env_x']>0.012):
                 if _VARS['env_d']  <= thresh * ( _VARS['env_x'] + 0.012 ):
-                    _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff']*2*mu *err[n] * x_n
-
+                    _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff']*2*mu *e_n * x_n
+            err[n] = e_n
             if(_VARS['env_e']> 0.012 or  _VARS['state0_CNT']  < _VARS['state0_CNT_LIM'] ): #echo noise gate
                 _VARS['GATE_state']= 0
             else:
@@ -241,7 +241,7 @@ def lms_DTD_signalEnv(x, d, tap, mu,thresh,Loop):  #LMS adaptive filter for AEC
             else:            # state = 1  output=e/16
                 if( _VARS['prev_GATE_state'] ==0):
                     _VARS['state1_CNT'] = 0
-                err[n] = err[n]/16
+                err[n] =  e_n/16
                 _VARS['state1_CNT']  = _VARS['state1_CNT']  + 1
 
             _VARS['prev_GATE_state'] = _VARS['GATE_state']
