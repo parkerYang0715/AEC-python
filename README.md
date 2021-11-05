@@ -1,6 +1,5 @@
 # Real-time DEMO
-new version: realtime_AEC_v3.2.py  (2021/09/23)  add DTD based on signal envelope     
-realtime_AEC_v3_plotAccumulation.py   (2021/09/17)      
+new version: realtime_AEC_X_noiseGate_far_end_singleCH(2021/11/05)     
 ![plot](AEC_DEMO_Python_realtime.jpg)   
 ![plot](AEC_DEMO_REALTIME_GUI_v1.jpg)    
 NOTE1:   
