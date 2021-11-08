@@ -95,7 +95,7 @@ layout = [  [sg.Canvas(key='figCanvas')],   # for matplotlib
             [sg.Text('Adaptive filter order',size=(18, 1), font=AppFont),
             sg.Combo(['100','128','160'], default_value='160',size=(7, 1), font=AppFont, key='order') ,
             sg.Text('Step size',size=(7, 1), font=AppFont),
-            sg.Combo(['0.004','0.02','0.04'], default_value='0.02',size=(7, 1), font=AppFont, key='mu'),
+            sg.Combo(['0.004','0.01','0.02'], default_value='0.01',size=(7, 1), font=AppFont, key='mu'),
             sg.Text('Loop',size=(7, 1), font=AppFont),
             sg.Combo(['1','2','3','4'], default_value='1',size=(7, 1), font=AppFont, key='AEC_Loop')],
             [sg.Text('farend play Device',size=(15, 1), font=AppFont),
