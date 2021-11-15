@@ -1,5 +1,5 @@
 # Real-time DEMO
-new version: realtime_AEC_X_noiseGate_far_end_singleCH(2021/11/05)     
+new version: 8k/realtime_AEC_v12.py  shows the DTD detection on subplot(2,1,2)    2021/11/15   
 ![plot](AEC_DEMO_Python_realtime.jpg)   
 ![plot](AEC_DEMO_REALTIME_GUI_v1.jpg)    
 NOTE1:   
