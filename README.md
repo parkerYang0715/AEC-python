@@ -1,127 +1,176 @@
-# Real-time DEMO
-new version: 8k/realtime_AEC_v12.py  shows the DTD detection on subplot(2,1,2)    2021/11/15   
-![plot](AEC_DEMO_Python_realtime.jpg)   
-![plot](AEC_DEMO_REALTIME_GUI_v1.jpg)    
-NOTE1:   
-if you want to change status smoothly (from AEC ON to OFF or OFF to ON), add the ON_OFF variable (1 or 0) in the adaptive update equation.     
-if( far_end_abs_max > thresh*abs(d[n]) ):   
-  _VARS['h_LMS'] = _VARS['h_LMS'] + _VARS['AEC_ONoff'] * 2 * mu *e_n * x_n    
+# Real-time Acoustic Echo Cancellation (AEC) Demo
 
-NOTE2:    
-The frame length = 1024    
-Buffersize = order -1   eg. order = 128  buffer size = 127    
-BUT!!  the OFFSET ~= 4005   (according to experiment)
-So the far_end input array = f[-4005-127:-4005+1024]   =>     4005+127-1024*4=36  =>  1024-36 = 988,    127-36 = 91
-&nbsp;&nbsp;farend = np.concatenate((_VARS['FarEndPrev5'][ 988 : : ], _VARS['FarEndPrev4'] ))       
-&nbsp;&nbsp;farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )
+A real-time echo canceller in Python. It plays a far-end signal out of a
+speaker, records the microphone (which hears the far-end signal back as
+echo, plus near-end speech), and removes the echo with an adaptive FIR
+filter, so the output is (ideally) only the near-end speech.
 
-Similarly,
-&nbsp;&nbsp;  elif(int(values['order']) == 100):    
-&nbsp;&nbsp;&nbsp;&nbsp;  farend = np.concatenate((_VARS['FarEndPrev5'][ 1016 : : ], _VARS['FarEndPrev4'] ))     
-&nbsp;&nbsp;&nbsp;&nbsp;  farend = np.concatenate( (farend,_VARS['FarEndPrev3'][:91:]) )    
-&nbsp;&nbsp;  elif(int(values['order']) == 80):   
-&nbsp;&nbsp;&nbsp;&nbsp;  farend = np.concatenate((_VARS['FarEndPrev4'][ 12 : : ], _VARS['FarEndPrev3'][:91:] ))    
+The demo was developed in 2021 (NTU-era audio DSP work) and verified
+working on a laptop + headset setup on 2021/11/05.
 
-NOTE3: Pyaudio stream setting  ( https://people.csail.mit.edu/hubert/pyaudio/docs/#pyaudio.Stream.__init__ )      
-Parameters:	  
-PA_manager – A reference to the managing PyAudio instance   
-rate – Sampling rate  
-channels – Number of channels   
-format – Sampling size and format. See PortAudio Sample Format.   
-input – Specifies whether this is an input stream. Defaults to False.  
-output – Specifies whether this is an output stream. Defaults to False.   
-input_device_index – Index of Input Device to use. Unspecified (or None) uses default device. Ignored if input is False.  
-output_device_index – Index of Output Device to use. Unspecified (or None) uses the default device. Ignored if output is False.    
-frames_per_buffer – Specifies the number of frames per buffer.   
-eg.   
-_VARS['recordStream'] = pAud.open(    
-                format=pyaudio.paInt16,  # prepare for record near end in real time    
-                channels=1,   rate=fs,   input=True,     
-                frames_per_buffer=CHUNK, stream_callback=recordCallback)    
-    
-_VARS['playStream'] = farpAud.open(
-                format=farpAud.get_format_from_width(_VARS['wf_far'].getsampwidth()),# prepare for far end playing    
-                channels=2,#_VARS['wf_far'].getnchannels(),    
-                # because I want to write AEC err output on CH2    
-                rate=fs,  #_VARS['wf_far'].getframerate(),   
-                output=True,   stream_callback=playFarend_Callback)    
+## The unified file
 
+**`realtime_aec.py`** is the single entry point. It consolidates all the
+versioned demos listed below into one file. The old files are **not
+deleted** — they remain in git history — but they are superseded; new
+work should go into `realtime_aec.py`.
 
-# Offline DEMO: 
-use MultiThread_manual_offset.py (AEC offline DEMO controlled by GUI with manual offset)     2021 / Sep / 03     
+Superseded files:
 
-LMS filter ref:   
-https://github.com/ewan-xu/pyaec/blob/main/adaptive_filter/lms.py     
+| File | What it contributed |
+| --- | --- |
+| `realtime_AEC_v0_backup0909_*.py` | First working real-time loop |
+| `realtime_AEC_v1_considerOFFSET.py` | Far-end/mic offset handling |
+| `realtime_AEC_v2_consider_TAPS.py` | Filter-order (taps) handling |
+| `realtime_AEC_v3.1.py`, `v3.2.py` | Envelope-based DTD |
+| `realtime_AEC_v3.2_DTD_basedOn_signalEnv.py` | DTD from signal envelopes |
+| `realtime_AEC_v3.3_DTD_basedOn_signalEnv_plot_hLMS.py` | Live `h_LMS` plot |
+| `realtime_AEC_v3_plotAccumulation.py` | Accumulated waveform plot |
+| `realtime_AEC_v4.0_deviceChoice.py` | Audio device selection |
+| `realtime_AEC_v4.1_deviceChoice_plothLMS.py` | Device choice + `h_LMS` plot, AEC ON/OFF switch |
+| `8k/realtime_AEC_v7.3_NoiseGate_speakerOUTPUT_validated1026.py` | Noise gate, stereo speaker output |
+| `8k/realtime_AEC_v9.0_noiseGate_1state.py` | 1-state noise gate, Geigel DTD |
+| `8k/realtime_AEC_v11_noiseGate_far_end_singleCH.py` | Fixed-threshold envelope DTD, mono output |
+| `8k/realtime_AEC_X_noiseGate_far_end_singleCH.py` | v11 variant, full-amplitude error output |
+| `8k/realtime_AEC_v12.py` | **Latest (2021/11/15): dynamic-threshold DTD + NLMS, DTD plotted** |
 
-Other adaptive filter:    
-https://github.com/ewan-xu/pyaec    
-https://blog.csdn.net/myangel13141/article/details/108203186     
+The unified file reproduces v12's DSP exactly (same update equation, same
+DTD thresholds, same offset math) — verified sample-for-sample by
+`test_offline.py`. Older behaviours are available with `--preset v11` /
+`--preset v9` or individual flags.
 
-voice recorder ref:       
-https://www.geeksforgeeks.org/create-a-voice-recorder-using-python/   
+## Requirements
 
-# Device setting in pyAudio  
-pAud = pyaudio.PyAudio()  #for near end playing     
-pAud.get_default_output_device_info()    
-info = pAud.get_host_api_info_by_index(0)    
-numdevices = info.get('deviceCount')    
-for i in range (0,numdevices):    
-&nbsp;&nbsp;  if pAud.get_device_info_by_host_api_device_index(0,i).get('maxInputChannels')>0:    
-&nbsp;&nbsp;&nbsp;&nbsp;  print("Input Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))   
-&nbsp;&nbsp;  if pAud.get_device_info_by_host_api_device_index(0,i).get('maxOutputChannels')>0:    
-&nbsp;&nbsp;&nbsp;&nbsp;  print("Output Device id ", i, " - ", pAud.get_device_info_by_host_api_device_index(0,i).get('name'))    
+- Python 3.8+
+- `numpy`
+- `pyaudio` (live demo only)
+- `matplotlib` (live plot only)
 
-output:   
-Input Device id  0  -  Microsoft Sound Mapper - Input    
-Input Device id  1  -  麥克風 (2- Fantech Leviosa)    
-Input Device id  2  -  Microphone Array (Intel® 智慧型音效技    
-Output Device id  3  -  Microsoft Sound Mapper - Output   
-Output Device id  4  -  喇叭 (EDIFIER R19U)    
-Output Device id  5  -  Realtek HD Audio 2nd output (Re    
-Output Device id  6  -  喇叭 (Realtek(R) Audio)   
-Output Device id  7  -  喇叭 (2- Fantech Leviosa)   
+`scipy` and `PySimpleGUI`, which the old versions needed, are no longer
+required: debug wavs are written with the standard-library `wave` module,
+and the GUI was replaced by a command-line interface.
 
-# User should install these three packages in terminal before start
-pip3 install sounddevice
-pip3 install wavio
-pip3 install scipy
-pip install matplotlib
+```bash
+pip install numpy pyaudio matplotlib
+```
 
-if you want to install package offline
-download package from these two websites: 
-https://www.lfd.uci.edu/~gohlke/pythonlibs/#simpleaudio    
-https://pypi.org/project/simpleaudio/#files     
-Then install packages at your target PC with following instructions
+## How to run
 
+```bash
+python realtime_aec.py --far-end 8k/SP01_8k.wav
+```
 
-# Install package for pyCharm (offline)
-open CMD     
-cd USER\PycharmProjects\XXXXXproject\venv\Scripts      
-activate   ## type activate at CMD     
-Then you can pip install XXXXX.whl as following
+Far-end files shipped in `8k/`: `SP01_8k.wav`, `SP02_8k.wav`,
+`SP03_8k.wav`, `bumbleBEE_8k.wav`, `bumbleBEE_8k_short.wav`,
+`TakeOn_Me_8k.wav` (all 8 kHz mono). The sample rate is read from the wav
+file; the alignment constants below were measured at 8 kHz.
 
-# If you use built-in IDLE
-Then just open CMD and pip install XXXXX.whl as following
+Useful flags:
 
-basic lib      
-pip install whl.setup-0.2-py2.py3-none-any.whl      
-pip install numpy-1.21.2-cp39-cp39-win_amd64.whl     
-pip3 install pyparsing-2.4.7-py2.py3-none-any.whl      
-pip3 install pytz-2021.1-py2.py3-none-any.whl    
-pip3 install setuptools-57.4.0-py3-none-any.whl   
-pip3 install six-1.16.0-py2.py3-none-any.whl    
-pip3 install python_dateutil-2.8.2-py2.py3-none-any.whl   
-pip3 install cycler-0.10.0-py2.py3-none-any.whl   
-pip3 install scipy-1.7.1-cp39-cp39-win_amd64.whl    
-pip3 install kiwisolver-1.3.1-cp39-cp39-win_amd64.whl    
-pip3 install Pillow-8.3.1-cp39-cp39-win_amd64.whl    
-pip3 install matplotlib-3.4.3-cp39-cp39-win_amd64.whl     
+```bash
+python realtime_aec.py --list-devices        # show PyAudio device indices
+python realtime_aec.py --far-end 8k/SP03_8k.wav --order 128 --mu 0.004
+python realtime_aec.py --preset v11           # v11 behaviour (fixed DTD + LMS)
+python realtime_aec.py --out-choice err_out --out-device 6 --in-device 1
+python realtime_aec.py --aec-off               # passthrough, no cancellation
+```
 
-for audio play/record   package: sounddevice    
-pip3 install pycparser-2.20-py2.py3-none-any.whl    
-pip3 install cffi-1.14.6-cp39-cp39-win_amd64.whl   
-pip3 install sounddevice-0.4.2-py3-none-win_amd64.whl    
+Three streams are opened: mic input, far-end speaker output, and a second
+output (e.g. headphones) that plays either the raw near-end signal or the
+echo-cancelled error. The live plot shows the filter coefficients on top,
+and the near-end signal, the error signal and the double-talk state below.
+Press Ctrl+C to stop; debug recordings are written to
+`aec_debug_far.wav`, `aec_debug_near.wav`, `aec_debug_err.wav`.
 
-pip3 install simpleaudio-1.0.4-cp39-cp39-win_amd64.whl    
+## Configuration
 
-pip3 install PySimpleGUI-4.46.0-py3-none-any.whl
+| Parameter | Default (v12) | Notes |
+| --- | --- | --- |
+| Frame length | 1024 samples | `CHUNK` in the old code |
+| Filter order | 160 taps (100 / 128 / 160) | Buffer size = order − 1 |
+| Step size `mu` | 0.02 | Plain LMS is only stable for `mu < 0.02` at this signal scaling; NLMS (default) normalises by input power |
+| DTD mode | `dynamic` | v12: threshold from echo estimate, clipped to [0.36, 2]; v11: fixed threshold 1.125; v9: Geigel, threshold 0.5 |
+| Noise gate hold-off | `fs/1.6` ≈ 0.625 s at 8 kHz | v11/v9 used `fs/3.2`; freezes adaptation after double talk |
+| Far-end offset | ≈ 4005 samples (measured) | See below |
+| Mic DC offset | 255 counts subtracted | Hardware quirk of the original mic; `--mic-dc-offset 0` disables |
+| AEC loop | 1 | Re-runs each frame through the filter N times |
+
+## How the pieces fit (notes carried over from the old README)
+
+**ON/OFF smoothing.** To switch the AEC on/off smoothly instead of
+abruptly, the old code multiplied the update by an `AEC_ONoff` variable
+(1 or 0): `h_LMS += AEC_ONoff * 2 * mu * e_n * x_n`. This is preserved
+as `--aec-off` (and `AECConfig.aec_on`); with AEC off the filter output
+is zero, the error equals the mic signal, and the coefficients do not move.
+
+**Frame and buffer sizes.** Frame length is 1024 samples. The far-end
+delay line holds 5 frames, and the filter input window is
+`frame + order − 1` samples long (buffer size = order − 1).
+
+**The offset.** The mic signal lags the far-end signal by the acoustic
+path plus sound-card latency, measured at **OFFSET ≈ 4005 samples**
+(~0.5 s at 8 kHz) on the original setup. The old README's arithmetic for
+the 5-buffer scheme was: `4005 + 127 − 1024*4 = 36`, so for order 128
+the window was `FarEndPrev5[988:] + FarEndPrev4 + FarEndPrev3[:91]`
+(and similarly `1016/91` for order 100, `12/91` for order 80). The
+unified file uses the equivalent v12 window into a ring buffer —
+order 160: `ring[2628:3811]`, order 128: `ring[2660:3811]`, order 100:
+`ring[2688:3811]` — and re-measures the delay at start-up with a
+zero-crossing detector (reference sample 2338), shifting the whole table
+by the measured amount.
+
+**Known limitation — loud echo deadlocks the v12 DTD.** The dynamic
+threshold is `env_y / (env_x + 0.05) + 0.35`, and before the filter has
+converged the echo estimate `env_y` is ~0, so the threshold is ~0.35.
+If the echo is louder than ~35% of the far-end signal, the detector
+treats the echo itself as double talk and adaptation never starts. This
+is v12's behaviour, preserved as-is; if the demo fails to converge on a
+loud speaker, turn the speaker down or use `--dtd-mode fixed` / `geigel`.
+
+**PyAudio stream setup.** Three streams are opened as in the old code
+(see `AECDemo.start`); device indices are printed at start-up and can be
+chosen with `--in-device`, `--far-out-device`, `--out-device`.
+
+**References.** LMS filter: <https://github.com/ewan-xu/pyaec>.
+Solver discussion notes: `AEC_1108_solverDiscussion.pdf` in this repo.
+
+## What changed in this cleanup
+
+- One file (`realtime_aec.py`) replaces 17 versioned demos; the DSP core
+  is split into `AdaptiveFilter`, `DoubleTalkDetector`, `NoiseGate` and
+  `FarEndRingBuffer`, all importable without PyAudio or matplotlib.
+- The far-end delay line is a ring buffer instead of a per-frame
+  `np.concatenate` shift register (same windows, verified in tests).
+  Per-frame scratch buffers are preallocated; the audio callback does no
+  per-frame allocation.
+- The PySimpleGUI window was replaced by an `argparse` CLI
+  (`--far-end`, `--order`, `--mu`, `--dtd-mode`, `--preset`, device
+  flags, …). All GUI controls map to flags; the live matplotlib plot is
+  kept, now decoupled from any GUI toolkit.
+- `np.chararray.tobytes` (removed in NumPy 2) replaced by `.tobytes()`;
+  the bare `except:` in the output callback is now `except Exception`.
+- `GATE_state` / `state1_CNT` were initialised but never read in any 8k
+  version; they were dropped (the live gate is the single `state0`
+  hold-off counter).
+- The v9/v7.3 stereo single-stream output (far-end on CH1, error on CH2
+  of one stream) was dropped; v11/v12's two separate mono output devices
+  are used instead.
+- v11's error-output attenuation (`err[n] = e_n/16`) is now the
+  `--err-gain` option (default 1.0); the v11 preset sets it to 1/16.
+- The v12 debug-wav filenames (`far_realtimeData1112_case5.wav`, …) are
+  now `aec_debug_far.wav` / `_near.wav` / `_err.wav` (see
+  `--debug-prefix`).
+
+## Tests
+
+`test_offline.py` runs headless (numpy only) and checks:
+
+- the ring buffer produces exactly the old concatenate-based windows;
+- the unified filter reproduces v12's `nlms_env` and v11's
+  `lms_noiseGate` sample-for-sample (error, coefficients, DTD flags);
+- convergence on a synthetic echo path (ERLE 3.6 dB → 20.7 dB) and that
+  the DTD freezes adaptation during a near-end burst and resumes after it.
+
+```bash
+python3 test_offline.py
+```
