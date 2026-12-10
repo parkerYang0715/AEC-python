@@ -11,9 +11,9 @@ working on a laptop + headset setup on 2021/11/05.
 ## The unified file
 
 **`realtime_aec.py`** is the single entry point. It consolidates all the
-versioned demos listed below into one file. The old files are **not
-deleted** — they remain in git history — but they are superseded; new
-work should go into `realtime_aec.py`.
+versioned demos listed below into one file. The old files were removed
+from the tree on 2026-12-10; they remain in git history — but they are
+superseded; new work should go into `realtime_aec.py`.
 
 Superseded files:
 
